@@ -199,8 +199,8 @@ export default function ProjectEditorModal({
         images: Array.isArray(editingItem.images)
           ? (editingItem.images as string[])
           : editingItem.image_url
-          ? [editingItem.image_url]
-          : [],
+            ? [editingItem.image_url]
+            : [],
         publishStatus: isPub ? "public" : "draft",
         scheduledAt: anyItem.scheduled_at
           ? new Date(anyItem.scheduled_at).toISOString().slice(0, 16)
@@ -290,8 +290,8 @@ export default function ProjectEditorModal({
               <h2 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
                 <Building2 className="size-5 text-blue-600" />
                 {editingItem
-                  ? "Chỉnh sửa Dự án BĐS (WordPress Style)"
-                  : "Soạn thảo Dự án Bất động sản mới (WordPress Style)"}
+                  ? "Chỉnh sửa Dự án BĐS"
+                  : "Soạn thảo Dự án Bất động sản mới"}
               </h2>
               <p className="text-xs text-slate-500">
                 Đăng tải và quản lý dự án quy mô lớn, cập nhật tiến độ, mặt bằng và tối ưu SEO Google
@@ -521,16 +521,14 @@ export default function ProjectEditorModal({
                           key={cat}
                           type="button"
                           onClick={() => toggleCategory(cat)}
-                          className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                            selected
+                          className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-all cursor-pointer flex items-center gap-1.5 ${selected
                               ? "bg-blue-50 border-blue-400 text-blue-700 font-bold shadow-xs"
                               : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`size-2 rounded-full ${
-                              selected ? "bg-blue-600" : "bg-slate-300"
-                            }`}
+                            className={`size-2 rounded-full ${selected ? "bg-blue-600" : "bg-slate-300"
+                              }`}
                           />
                           {cat}
                         </button>
