@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ function GoogleIcon() {
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { user, isAdmin, isBroker, isCollaborator, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,6 +52,28 @@ function AuthPage() {
   // Hai ô đồng ý tách riêng, không tích sẵn (Điều 9 Luật 91/2025/QH15)
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreeData, setAgreeData] = useState(false);
+
+  // Tự chuyển hướng nếu đã đăng nhập & hiển thị lỗi OAuth nếu có trên URL
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const errDesc = params.get("error_description") || params.get("error");
+      if (errDesc) {
+        toast.error(`Lỗi đăng nhập: ${errDesc}`);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      toast.success(`Đã đăng nhập: ${user.email || "Tài khoản của bạn"}`);
+      if (isAdmin || isBroker || isCollaborator) {
+        navigate({ to: "/admin" });
+      } else {
+        navigate({ to: "/" });
+      }
+    }
+  }, [authLoading, user, isAdmin, isBroker, isCollaborator, navigate]);
 
   const switchMode = (nextMode: "signin" | "signup") => {
     setMode(nextMode);

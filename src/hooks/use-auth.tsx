@@ -50,7 +50,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("bds_mock_admin");
     }
 
-    const fetchUserRoleAndProfile = async (userId: string, userEmail?: string) => {
+    const fetchUserRoleAndProfile = async (
+      userId: string,
+      userEmail?: string,
+      userMeta?: Record<string, any>
+    ) => {
       try {
         const { data, error } = await supabase
           .from("user_roles")
@@ -59,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .maybeSingle();
 
         if (error) console.warn("Error fetching user role from supabase:", error);
-        
+
         const resolvedRole: UserRole = (data?.role as UserRole) || "user";
         setRole(resolvedRole);
 
@@ -73,19 +77,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (profileData) {
           setProfile(profileData as unknown as UserAccount);
         } else {
-          // Fallback to local profile or default
+          // Fallback to local profile or Google/Auth metadata
           const defaultProf = getProfileForRole(resolvedRole as DbUserRole);
           setProfile({
             ...defaultProf,
             id: userId,
             email: userEmail || defaultProf.email,
-            name: userEmail?.split("@")[0] || defaultProf.name,
+            name:
+              userMeta?.full_name ||
+              userMeta?.name ||
+              userEmail?.split("@")[0] ||
+              defaultProf.name,
+            avatar: userMeta?.avatar_url || userMeta?.picture || defaultProf.avatar,
           });
         }
       } catch (err) {
         console.error("Error fetching user profile:", err);
         setRole("user");
         setProfile(INITIAL_MOCK_USERS[3]);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -93,19 +104,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(s);
       setUser(s?.user ?? null);
       if (s?.user) {
-        setTimeout(() => fetchUserRoleAndProfile(s.user.id, s.user.email), 0);
+        setLoading(true);
+        setTimeout(
+          () => fetchUserRoleAndProfile(s.user.id, s.user.email, s.user.user_metadata),
+          0
+        );
       } else {
         setRole("guest");
         setProfile(null);
+        setLoading(false);
       }
     });
 
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      setLoading(false);
       if (data.session?.user) {
-        fetchUserRoleAndProfile(data.session.user.id, data.session.user.email);
+        fetchUserRoleAndProfile(
+          data.session.user.id,
+          data.session.user.email,
+          data.session.user.user_metadata
+        );
+      } else {
+        setRole("guest");
+        setProfile(null);
+        setLoading(false);
       }
     });
 
@@ -175,7 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isAdmin = role === "admin";
   const isBroker = role === "broker";
   const isCollaborator = role === "collaborator";
-  const isGuest = role === "guest" || !user;
+  const isGuest = !user;
 
   return (
     <AuthContext.Provider
