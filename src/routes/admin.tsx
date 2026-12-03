@@ -1331,10 +1331,10 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
       try {
         if (editingItem) {
           LOCAL_DB.saveProperty({ ...payload, id: editingItem.id });
-          toast.success("Đã cập nhật tin đăng BĐS thành công (WordPress Style / Mock DB)");
+          toast.success("Đã cập nhật tin đăng BĐS thành công");
         } else {
           LOCAL_DB.saveProperty(payload);
-          toast.success("Đã đăng tin BĐS mới thành công (WordPress Style / Mock DB)");
+          toast.success("Đã đăng tin BĐS mới thành công");
         }
         load();
       } catch (err: any) {
@@ -1462,7 +1462,7 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
             <Building2 className="size-5 text-blue-600" /> Quản lý Tin đăng BĐS (Bán & Cho thuê)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Đăng tải và quản lý bất động sản với giao diện WordPress Editor chuẩn SEO, thông số kỹ thuật đa dạng & quản lý thư viện ảnh
+            Đăng tải và quản lý bất động sản chuẩn SEO, thông số kỹ thuật đa dạng & quản lý thư viện ảnh
           </p>
         </div>
 
@@ -1470,7 +1470,7 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
           onClick={handleOpenCreateModal}
           className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs py-5 px-5 rounded-xl shadow-lg shadow-blue-500/10 flex items-center gap-2 transition-all duration-300 cursor-pointer w-full sm:w-auto justify-center"
         >
-          <Plus className="size-4" /> + Đăng tin mới (WordPress Style)
+          <Plus className="size-4" /> Đăng tin mới
         </Button>
       </div>
 
@@ -1768,7 +1768,7 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
                           size="icon"
                           onClick={() => handleOpenEditModal(it)}
                           className="size-8 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
-                          title="Chỉnh sửa tin đăng (WordPress Style)"
+                          title="Chỉnh sửa tin đăng"
                         >
                           <Edit2 className="size-3.5" />
                         </Button>
@@ -2047,7 +2047,7 @@ function ProjectsManager({ isMock }: { isMock: boolean }) {
             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs shadow-md shadow-blue-500/10 px-5 py-2.5 h-auto rounded-xl flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.01]"
           >
             <Plus className="size-4" />
-            <span>+ Thêm dự án mới (WordPress Style)</span>
+            <span>Thêm dự án mới</span>
           </Button>
         </div>
 
@@ -2376,10 +2376,10 @@ function NewsManager({ isMock }: { isMock: boolean }) {
       try {
         if (editingItem) {
           LOCAL_DB.saveNews({ ...payload, id: editingItem.id });
-          toast.success("Đã cập nhật bài viết thành công (Trình soạn thảo WP / Mock DB)");
+          toast.success("Đã cập nhật bài viết thành công");
         } else {
           LOCAL_DB.saveNews(payload);
-          toast.success("Đã phát hành bài viết mới thành công (Trình soạn thảo WP / Mock DB)");
+          toast.success("Đã phát hành bài viết mới thành công");
         }
         load();
       } catch (err: any) {
@@ -2465,7 +2465,7 @@ function NewsManager({ isMock }: { isMock: boolean }) {
             <Newspaper className="size-5 text-blue-600" /> Quản lý Bài viết & Sự kiện
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Soạn thảo bài viết chuẩn SEO, định dạng Rich Text WYSIWYG chuyên nghiệp như WordPress
+            Soạn thảo bài viết chuẩn SEO, định dạng Rich Text chuyên nghiệp
           </p>
         </div>
 
@@ -2483,7 +2483,7 @@ function NewsManager({ isMock }: { isMock: boolean }) {
             onClick={handleOpenCreateModal}
             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs py-5 px-5 rounded-xl shadow-lg shadow-blue-500/10 flex items-center gap-2 transition-all duration-300 cursor-pointer"
           >
-            <Plus className="size-4" /> Viết bài mới (Trình soạn thảo WP)
+            <Plus className="size-4" /> Viết bài mới
           </Button>
         </div>
       </div>
