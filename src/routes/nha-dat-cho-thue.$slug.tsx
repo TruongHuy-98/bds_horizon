@@ -303,12 +303,12 @@ function RentalDetailPage() {
                       <ShieldCheck className="h-4 w-4" /> Pháp lý: {property.legal}
                     </span>
                   )}
-                  {property.bedrooms && (
+                  {Number(property.bedrooms) > 0 && (
                     <span className="inline-flex items-center gap-1.5 bg-muted text-foreground text-xs px-3 py-1.5 rounded-lg font-medium">
                       {property.bedrooms} Phòng ngủ
                     </span>
                   )}
-                  {property.bathrooms && (
+                  {Number(property.bathrooms) > 0 && (
                     <span className="inline-flex items-center gap-1.5 bg-muted text-foreground text-xs px-3 py-1.5 rounded-lg font-medium">
                       {property.bathrooms} Phòng tắm
                     </span>

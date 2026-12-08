@@ -48,6 +48,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { UserAccount } from "@/data/mockUsersData";
 import { validateCCCD } from "@/lib/cccd";
 import { logConsent } from "@/lib/consent";
@@ -462,8 +463,21 @@ export function UserProfileModal() {
     };
 
     if (newPassword) {
+      if (newPassword.length < 6) {
+        toast.error("Mật khẩu mới phải có ít nhất 6 ký tự!");
+        setSaving(false);
+        return;
+      }
       if (newPassword !== confirmPassword) {
         toast.error("Mật khẩu mới và xác nhận mật khẩu không khớp!");
+        setSaving(false);
+        return;
+      }
+      const { error: pwError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (pwError) {
+        toast.error(pwError.message || "Không thể cập nhật mật khẩu. Vui lòng thử lại!");
         setSaving(false);
         return;
       }

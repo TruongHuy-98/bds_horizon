@@ -1714,12 +1714,12 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
                             {it.property_type}
                           </Badge>
                         )}
-                        {it.bedrooms && (
+                        {Number(it.bedrooms) > 0 && (
                           <Badge variant="outline" className="text-[10px] py-0 h-4 px-1.5 border-slate-200 bg-slate-50 text-slate-600">
                             {it.bedrooms} PN
                           </Badge>
                         )}
-                        {it.bathrooms && (
+                        {Number(it.bathrooms) > 0 && (
                           <Badge variant="outline" className="text-[10px] py-0 h-4 px-1.5 border-slate-200 bg-slate-50 text-slate-600">
                             {it.bathrooms} WC
                           </Badge>
