@@ -11,10 +11,18 @@ import {
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
+import defaultOgImage from "@/assets/hero-danang.jpg?url";
 import { VisitorTracker } from "@/components/site/VisitorTracker";
 import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
 import { AuthProvider } from "@/hooks/use-auth";
 import { UserProfileModal } from "@/components/profile/UserProfileModal";
+import {
+  SITE_NAME,
+  SITE_URL,
+  toAbsoluteUrl,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -74,30 +82,52 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BDS Horizon — Bất động sản Đà Nẵng" },
-      { name: "description", content: "Nền tảng bất động sản hàng đầu Đà Nẵng. Tìm kiếm, tra cứu quy hoạch và luyện thi chứng chỉ môi giới BĐS." },
-      { name: "author", content: "BDS Horizon" },
-      { property: "og:title", content: "BDS Horizon — Bất động sản Đà Nẵng" },
-      { property: "og:description", content: "Nền tảng bất động sản hàng đầu Đà Nẵng." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@BDSHorizon" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-      },
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
-  }),
+  head: () => {
+    const ogImg = toAbsoluteUrl(defaultOgImage);
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "BDS Horizon — Bất động sản & Quy hoạch Đà Nẵng" },
+        {
+          name: "description",
+          content:
+            "Nền tảng bất động sản hàng đầu Đà Nẵng. Mua bán, cho thuê nhà đất, tra cứu quy hoạch 2030–2050, pháp lý và luyện thi chứng chỉ môi giới BĐS.",
+        },
+        { name: "author", content: SITE_NAME },
+        { property: "og:site_name", content: SITE_NAME },
+        { property: "og:locale", content: "vi_VN" },
+        { property: "og:url", content: SITE_URL },
+        { property: "og:title", content: "BDS Horizon — Bất động sản & Quy hoạch Đà Nẵng" },
+        {
+          property: "og:description",
+          content:
+            "Mua bán, cho thuê nhà đất Đà Nẵng minh bạch, tra cứu quy hoạch 2030–2050 và pháp lý BĐS.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:image", content: ogImg },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:site", content: "@BDSHorizon" },
+        { name: "twitter:image", content: ogImg },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+        },
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify([buildOrganizationSchema(), buildWebSiteSchema()]),
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

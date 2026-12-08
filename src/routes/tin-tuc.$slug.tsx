@@ -28,20 +28,32 @@ import Footer from "@/components/site/Footer";
 import { supabase } from "@/integrations/supabase/client";
 
 import agentAvatar from "@/assets/agent-1.jpg";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCanonicalLink,
+  buildBreadcrumbSchema,
+  buildArticleSchema,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/tin-tuc/$slug")({
   component: NewsDetailPage,
   head: ({ params }) => {
     const slugTitle = params.slug.replace(/-/g, " ");
     const capitalize = slugTitle.charAt(0).toUpperCase() + slugTitle.slice(1);
+    const path = `/tin-tuc/${params.slug}`;
+    const title = `${capitalize} — Tin tức BĐS Đà Nẵng | BDS Horizon`;
+    const description = "Cập nhật bài viết chi tiết quy hoạch, hạ tầng, bất động sản tại Đà Nẵng.";
     return {
       meta: [
-        { title: `${capitalize} — Tin tức BĐS Đà Nẵng | DaNang Estates` },
-        {
-          name: "description",
-          content: "Cập nhật bài viết chi tiết quy hoạch, hạ tầng, bất động sản tại Đà Nẵng.",
-        },
+        { title },
+        { name: "description", content: description },
+        { property: "og:type", content: "article" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: toAbsoluteUrl(path) },
       ],
+      links: [buildCanonicalLink(path)],
     };
   },
 });
@@ -285,6 +297,25 @@ function NewsDetailPage() {
 
   return (
     <div className="min-h-screen bg-background pb-20">
+      <JsonLd
+        data={[
+          buildArticleSchema({
+            headline: post.title,
+            description: post.excerpt || post.title,
+            path: `/tin-tuc/${slug}`,
+            image: post.cover_image,
+            datePublished: post.published_at || post.created_at,
+            dateModified: post.updated_at || post.published_at || post.created_at,
+            authorName: post.author,
+            articleType: "NewsArticle",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Trang chủ", path: "/" },
+            { name: "Tin tức", path: "/tin-tuc" },
+            { name: post.title, path: `/tin-tuc/${slug}` },
+          ]),
+        ]}
+      />
       <Header />
 
       <main className="container-page py-6">

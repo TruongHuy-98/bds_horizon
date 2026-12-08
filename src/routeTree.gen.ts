@@ -18,6 +18,8 @@ import { Route as ChinhSachBaoMatRouteImport } from './routes/chinh-sach-bao-mat
 import { Route as DieuKhoanSuDungRouteImport } from './routes/dieu-khoan-su-dung'
 import { Route as LienHeRouteImport } from './routes/lien-he'
 import { Route as OnThiRouteImport } from './routes/on-thi'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TinDaLuuRouteImport } from './routes/tin-da-luu'
 import { Route as DuAnIndexRouteImport } from './routes/du-an.index'
 import { Route as DuAnSlugRouteImport } from './routes/du-an.$slug'
 import { Route as MoiGioiIndexRouteImport } from './routes/moi-gioi.index'
@@ -74,6 +76,16 @@ const LienHeRoute = LienHeRouteImport.update({
 const OnThiRoute = OnThiRouteImport.update({
   id: '/on-thi',
   path: '/on-thi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TinDaLuuRoute = TinDaLuuRouteImport.update({
+  id: '/tin-da-luu',
+  path: '/tin-da-luu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DuAnIndexRoute = DuAnIndexRouteImport.update({
@@ -147,6 +159,8 @@ export interface FileRoutesByFullPath {
   '/dieu-khoan-su-dung': typeof DieuKhoanSuDungRoute
   '/lien-he': typeof LienHeRoute
   '/on-thi': typeof OnThiRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tin-da-luu': typeof TinDaLuuRoute
   '/du-an/$slug': typeof DuAnSlugRoute
   '/moi-gioi/$slug': typeof MoiGioiSlugRoute
   '/nha-dat-ban/$slug': typeof NhaDatBanSlugRoute
@@ -170,6 +184,8 @@ export interface FileRoutesByTo {
   '/dieu-khoan-su-dung': typeof DieuKhoanSuDungRoute
   '/lien-he': typeof LienHeRoute
   '/on-thi': typeof OnThiRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tin-da-luu': typeof TinDaLuuRoute
   '/du-an/$slug': typeof DuAnSlugRoute
   '/moi-gioi/$slug': typeof MoiGioiSlugRoute
   '/nha-dat-ban/$slug': typeof NhaDatBanSlugRoute
@@ -194,6 +210,8 @@ export interface FileRoutesById {
   '/dieu-khoan-su-dung': typeof DieuKhoanSuDungRoute
   '/lien-he': typeof LienHeRoute
   '/on-thi': typeof OnThiRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tin-da-luu': typeof TinDaLuuRoute
   '/du-an/$slug': typeof DuAnSlugRoute
   '/moi-gioi/$slug': typeof MoiGioiSlugRoute
   '/nha-dat-ban/$slug': typeof NhaDatBanSlugRoute
@@ -219,6 +237,8 @@ export interface FileRouteTypes {
     | '/dieu-khoan-su-dung'
     | '/lien-he'
     | '/on-thi'
+    | '/sitemap.xml'
+    | '/tin-da-luu'
     | '/du-an/$slug'
     | '/moi-gioi/$slug'
     | '/nha-dat-ban/$slug'
@@ -242,6 +262,8 @@ export interface FileRouteTypes {
     | '/dieu-khoan-su-dung'
     | '/lien-he'
     | '/on-thi'
+    | '/sitemap.xml'
+    | '/tin-da-luu'
     | '/du-an/$slug'
     | '/moi-gioi/$slug'
     | '/nha-dat-ban/$slug'
@@ -265,6 +287,8 @@ export interface FileRouteTypes {
     | '/dieu-khoan-su-dung'
     | '/lien-he'
     | '/on-thi'
+    | '/sitemap.xml'
+    | '/tin-da-luu'
     | '/du-an/$slug'
     | '/moi-gioi/$slug'
     | '/nha-dat-ban/$slug'
@@ -289,6 +313,8 @@ export interface RootRouteChildren {
   DieuKhoanSuDungRoute: typeof DieuKhoanSuDungRoute
   LienHeRoute: typeof LienHeRoute
   OnThiRoute: typeof OnThiRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TinDaLuuRoute: typeof TinDaLuuRoute
   DuAnSlugRoute: typeof DuAnSlugRoute
   MoiGioiSlugRoute: typeof MoiGioiSlugRoute
   NhaDatBanSlugRoute: typeof NhaDatBanSlugRoute
@@ -366,6 +392,20 @@ declare module '@tanstack/react-router' {
       path: '/on-thi'
       fullPath: '/on-thi'
       preLoaderRoute: typeof OnThiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tin-da-luu': {
+      id: '/tin-da-luu'
+      path: '/tin-da-luu'
+      fullPath: '/tin-da-luu'
+      preLoaderRoute: typeof TinDaLuuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/du-an/': {
@@ -465,6 +505,8 @@ const rootRouteChildren: RootRouteChildren = {
   DieuKhoanSuDungRoute: DieuKhoanSuDungRoute,
   LienHeRoute: LienHeRoute,
   OnThiRoute: OnThiRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TinDaLuuRoute: TinDaLuuRoute,
   DuAnSlugRoute: DuAnSlugRoute,
   MoiGioiSlugRoute: MoiGioiSlugRoute,
   NhaDatBanSlugRoute: NhaDatBanSlugRoute,

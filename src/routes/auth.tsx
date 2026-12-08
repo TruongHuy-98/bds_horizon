@@ -12,7 +12,12 @@ import { PRIVACY_POLICY_VERSION, logConsent } from "@/lib/consent";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
-  head: () => ({ meta: [{ title: "Đăng nhập | BDS Horizon" }] }),
+  head: () => ({
+    meta: [
+      { title: "Đăng nhập | BDS Horizon" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
 });
 
 function GoogleIcon() {

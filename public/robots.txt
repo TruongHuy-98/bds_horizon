@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /auth
+
+Sitemap: https://bds-horizon.vercel.app/sitemap.xml
+

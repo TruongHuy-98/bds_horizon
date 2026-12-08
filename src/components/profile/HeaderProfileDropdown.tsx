@@ -27,6 +27,7 @@ import {
   Users,
   Eye,
   PlusCircle,
+  Heart,
 } from "lucide-react";
 import { useAuth, UserRole } from "@/hooks/use-auth";
 
@@ -229,6 +230,22 @@ export function HeaderProfileDropdown({
               </Link>
             </DropdownMenuItem>
           )}
+
+          {/* Tin đã lưu */}
+          <DropdownMenuItem asChild>
+            <Link
+              to="/tin-da-luu"
+              className="flex items-center gap-2.5 px-2.5 py-2 cursor-pointer rounded-md text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors focus:bg-primary/10 focus:text-primary"
+            >
+              <Heart className="size-4 text-rose-500" />
+              <div className="flex-1">
+                <span>Tin đã lưu</span>
+                <span className="block text-[10px] text-muted-foreground font-normal">
+                  Danh sách bất động sản yêu thích
+                </span>
+              </div>
+            </Link>
+          </DropdownMenuItem>
 
           {/* Đăng tin & Tin của tôi (mọi tài khoản đã đăng nhập) */}
           {role !== "guest" && (

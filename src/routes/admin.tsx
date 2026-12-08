@@ -21,6 +21,7 @@ import { HeaderProfileDropdown } from "@/components/profile/HeaderProfileDropdow
 import { toast } from "sonner";
 import {
   Trash2,
+  Inbox,
   LogOut,
   Plus,
   Home,
@@ -88,6 +89,7 @@ import { LOCAL_USERS_DB, UserAccount, UserRole, BrokerPlanType, UserStatus } fro
 import { UserEditModal } from "@/components/admin/UserEditModal";
 import { BrokerEditorModal } from "@/components/admin/BrokerEditorModal";
 import { VisitorLogsSection } from "@/components/admin/VisitorLogsSection";
+import { LeadsManager } from "@/components/admin/LeadsManager";
 import {
   VisitorLog,
   getStoredVisitorLogs,
@@ -98,7 +100,12 @@ import { compressDataUrl, compressImagesArray } from "@/lib/imageCompression";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
-  head: () => ({ meta: [{ title: "Quản trị | Da Nang Realty" }] }),
+  head: () => ({
+    meta: [
+      { title: "Quản trị | BDS Horizon" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
 });
 
 const slugify = (s: string) =>
@@ -113,7 +120,7 @@ const slugify = (s: string) =>
   "-" +
   Math.random().toString(36).slice(2, 6);
 
-type SectionKey = "overview" | "properties" | "projects" | "news" | "users" | "broker-plans" | "exams" | "exam-results";
+type SectionKey = "overview" | "properties" | "projects" | "news" | "users" | "broker-plans" | "exams" | "exam-results" | "leads";
 export type PropertyRow = Database["public"]["Tables"]["properties"]["Row"];
 export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
 export type NewsPostRow = Database["public"]["Tables"]["news_posts"]["Row"];
@@ -599,6 +606,7 @@ const systemNavItems: { key: SectionKey; label: string; icon: any; category: str
   { key: "properties", label: "Tin đăng bán/thuê", icon: Building2, category: "system" },
   { key: "projects", label: "Dự án BĐS", icon: Landmark, category: "system" },
   { key: "news", label: "Tin tức & Sự kiện", icon: Newspaper, category: "system" },
+  { key: "leads", label: "Khách quan tâm", icon: Inbox, category: "system" },
 ];
 
 const accountNavItems: { key: SectionKey; label: string; icon: any; category: string }[] = [
@@ -649,9 +657,9 @@ function AdminPage() {
   // Filter sidebar navigation items based on Role
   const filteredNavItems = navItems.filter((item) => {
     if (isAdmin) return true;
-    if (isBroker && (item.key === "properties" || item.key === "exams")) return true;
+    if (isBroker && (item.key === "properties" || item.key === "exams" || item.key === "leads")) return true;
     if (isCollaborator && item.key === "news") return true;
-    if (role === "user" && item.key === "properties") return true;
+    if (role === "user" && (item.key === "properties" || item.key === "leads")) return true;
     if (role !== "user" && item.key === "overview") return true;
     return false;
   });
@@ -911,6 +919,7 @@ function AdminPage() {
         <main className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
           {activeSection === "overview" && <Overview onGo={setSection} isMock={isMock} />}
           {activeSection === "properties" && <PropertiesManager isMock={isMock} />}
+          {activeSection === "leads" && <LeadsManager />}
           {activeSection === "projects" && <ProjectsManager isMock={isMock} />}
           {activeSection === "news" && <NewsManager isMock={isMock} />}
           {activeSection === "users" && <UsersManager isMock={isMock} />}

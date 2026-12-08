@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Menu, X, User, ShieldCheck, Building2, Award, LogOut, Sparkles, PlusCircle, ChevronDown } from "lucide-react";
+import { Menu, X, User, ShieldCheck, Building2, Award, LogOut, Sparkles, PlusCircle, ChevronDown, Heart } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useSavedListings } from "@/hooks/use-saved-listings";
 import { HeaderProfileDropdown } from "@/components/profile/HeaderProfileDropdown";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +34,7 @@ function Logo() {
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, role, isGuest, profile, openProfileModal, logout } = useAuth();
+  const { count: savedCount } = useSavedListings();
 
   // Core primary routes always visible on desktop
   const mainNav = [
@@ -116,6 +118,19 @@ export default function Header() {
 
         {/* Desktop Right Actions */}
         <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 shrink-0">
+          <Link
+            to="/tin-da-luu"
+            title="Tin đã lưu"
+            className="relative h-9 w-9 rounded-lg border border-border/80 bg-card hover:bg-muted text-foreground/80 hover:text-rose-500 flex items-center justify-center transition-colors"
+          >
+            <Heart className={`size-4 ${savedCount > 0 ? "fill-rose-500 text-rose-500" : ""}`} />
+            {savedCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                {savedCount > 99 ? "99+" : savedCount}
+              </span>
+            )}
+          </Link>
+
           {!isGuest ? (
             <>
               {(role === "admin" || role === "broker") && (
@@ -155,6 +170,19 @@ export default function Header() {
 
         {/* Mobile: Actions + Hamburger */}
         <div className="flex lg:hidden items-center gap-2">
+          <Link
+            to="/tin-da-luu"
+            title="Tin đã lưu"
+            className="relative h-9 w-9 rounded-md border border-border bg-card hover:bg-muted text-foreground/80 flex items-center justify-center transition-colors"
+          >
+            <Heart className={`size-4 ${savedCount > 0 ? "fill-rose-500 text-rose-500" : ""}`} />
+            {savedCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                {savedCount > 99 ? "99+" : savedCount}
+              </span>
+            )}
+          </Link>
+
           {!isGuest ? (
             <HeaderProfileDropdown align="end" compact={true} showNameOnMobile={false} />
           ) : (

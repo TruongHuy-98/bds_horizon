@@ -23,29 +23,38 @@ import { Button } from "@/components/ui/button";
 import { ContactConsentCheckbox } from "@/components/site/ContactConsentCheckbox";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { SaveListingButton } from "@/components/listings/SaveListingButton";
+import { ViewingRequestForm } from "@/components/listings/ViewingRequestForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCanonicalLink,
+  buildBreadcrumbSchema,
+  buildRealEstateListingSchema,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/nha-dat-cho-thue/$slug")({
   component: RentalDetailPage,
   head: ({ params }) => {
     const property = findListingBySlug(params.slug, "rent") || findListingBySlug(params.slug);
+    const path = `/nha-dat-cho-thue/${params.slug}`;
+    const title = property
+      ? `${property.title} | Cho thuê BĐS BDS Horizon`
+      : "Chi tiết nhà đất cho thuê | BDS Horizon";
+    const description = property
+      ? `${property.title}. Giá thuê ${property.priceLabel}, diện tích ${property.area}m² tại ${property.location}.`
+      : "Thông tin chi tiết tin đăng nhà đất cho thuê tại Đà Nẵng.";
+    const ogImg = property?.images?.[0] ? toAbsoluteUrl(property.images[0]) : undefined;
     return {
       meta: [
-        {
-          title: property
-            ? `${property.title} | BDS Cho Thuê Đà Nẵng`
-            : "Chi tiết nhà đất cho thuê | BDS Đà Nẵng",
-        },
-        {
-          name: "description",
-          content: property
-            ? `${property.title}. Giá thuê ${property.priceLabel}, diện tích ${property.area}m² tại ${property.location}.`
-            : "Thông tin chi tiết tin đăng nhà đất cho thuê tại Đà Nẵng.",
-        },
-        {
-          property: "og:image",
-          content: property?.images?.[0] || "",
-        },
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: toAbsoluteUrl(path) },
+        ...(ogImg ? [{ property: "og:image", content: ogImg }] : []),
       ],
+      links: [buildCanonicalLink(path)],
     };
   },
 });
@@ -77,10 +86,8 @@ function RentalDetailPage() {
   }, [property]);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [isSaved, setIsSaved] = useState(false);
   const [showPhone, setShowPhone] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [contactForm, setContactForm] = useState({ name: "", phone: "", note: "" });
 
   if (!property) {
     return (
@@ -126,20 +133,31 @@ function RentalDetailPage() {
     }
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactForm.phone.trim()) {
-      toast.error("Vui lòng nhập số điện thoại liên hệ");
-      return;
-    }
-    toast.success("Yêu cầu tư vấn của bạn đã được gửi thành công!", {
-      description: "Người cho thuê sẽ liên hệ lại trong thời gian sớm nhất.",
-    });
-    setContactForm({ name: "", phone: "", note: "" });
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <JsonLd
+        data={[
+          buildRealEstateListingSchema({
+            title: property.title,
+            description:
+              property.description ||
+              `${property.title}. Giá thuê ${property.priceLabel}, diện tích ${property.area}m² tại ${property.location}.`,
+            path: `/nha-dat-cho-thue/${slug}`,
+            images: property.images,
+            price: property.price,
+            priceLabel: property.priceLabel,
+            area: property.area,
+            address: property.location,
+            district: property.district,
+            listingType: "rent",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Trang chủ", path: "/" },
+            { name: "Nhà đất cho thuê", path: "/nha-dat-cho-thue" },
+            { name: property.title, path: `/nha-dat-cho-thue/${slug}` },
+          ]),
+        ]}
+      />
       <Header />
 
       <main className="flex-1 pb-16">
@@ -216,20 +234,7 @@ function RentalDetailPage() {
                     >
                       {copiedLink ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                     </button>
-                    <button
-                      onClick={() => {
-                        setIsSaved(!isSaved);
-                        toast[isSaved ? "info" : "success"](
-                          isSaved ? "Đã xóa khỏi tin yêu thích" : "Đã lưu vào tin yêu thích"
-                        );
-                      }}
-                      className={`h-9 w-9 rounded-full flex items-center justify-center transition-colors shadow backdrop-blur-sm ${
-                        isSaved ? "bg-rose-500 text-white" : "bg-black/50 hover:bg-black/70 text-white"
-                      }`}
-                      title={isSaved ? "Bỏ lưu" : "Lưu tin"}
-                    >
-                      <Heart className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-                    </button>
+                    <SaveListingButton slug={property.slug} type="rent" />
                   </div>
                 </div>
 
@@ -441,41 +446,8 @@ function RentalDetailPage() {
                   </Button>
                 </div>
 
-                {/* Quick Consultation Form */}
-                <div className="pt-4 border-t border-border/60">
-                  <h4 className="font-bold text-xs text-foreground uppercase tracking-wider mb-3">
-                    Hẹn lịch xem phòng / nhà
-                  </h4>
-                  <form onSubmit={handleContactSubmit} className="space-y-2.5">
-                    <Input
-                      placeholder="Họ và tên của bạn"
-                      value={contactForm.name}
-                      onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                      className="h-10 text-xs bg-muted/30"
-                    />
-                    <Input
-                      required
-                      type="tel"
-                      placeholder="Số điện thoại của bạn *"
-                      value={contactForm.phone}
-                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                      className="h-10 text-xs bg-muted/30"
-                    />
-                    <Input
-                      placeholder="Thời gian bạn có thể xem (Ví dụ: sau 18h)"
-                      value={contactForm.note}
-                      onChange={(e) => setContactForm({ ...contactForm, note: e.target.value })}
-                      className="h-10 text-xs bg-muted/30"
-                    />
-                    <ContactConsentCheckbox />
-                    <Button
-                      type="submit"
-                      className="w-full h-10 font-semibold text-xs rounded-xl bg-primary hover:bg-primary/95 text-primary-foreground shadow-xs mt-1"
-                    >
-                      Đặt lịch xem ngay
-                    </Button>
-                  </form>
-                </div>
+                {/* Viewing / Callback Request */}
+                <ViewingRequestForm listing={property} />
 
                 {/* Safety Tips */}
                 <div className="bg-muted/40 rounded-xl p-3.5 border border-border/40 text-[11px] text-muted-foreground space-y-1">

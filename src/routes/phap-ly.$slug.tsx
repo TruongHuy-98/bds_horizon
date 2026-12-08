@@ -33,19 +33,33 @@ import Footer from "@/components/site/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DEFAULT_LEGAL_POSTS } from "@/data/mockLegalPosts";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCanonicalLink,
+  buildBreadcrumbSchema,
+  buildArticleSchema,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/phap-ly/$slug")({
   component: LegalDetailPage,
-  head: () => ({
-    meta: [
-      { title: "Chi tiết Pháp lý Bất động sản — Horizon Da Nang" },
-      {
-        name: "description",
-        content:
-          "Phân tích chuyên sâu văn bản pháp luật, hướng dẫn thủ tục đất đai và cảnh báo rủi ro pháp lý bất động sản.",
-      },
-    ],
-  }),
+  head: ({ params }) => {
+    const path = `/phap-ly/${params.slug}`;
+    const title = "Chi tiết Pháp lý Bất động sản — BDS Horizon";
+    const description =
+      "Phân tích chuyên sâu văn bản pháp luật, hướng dẫn thủ tục đất đai và cảnh báo rủi ro pháp lý bất động sản.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:type", content: "article" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: toAbsoluteUrl(path) },
+      ],
+      links: [buildCanonicalLink(path)],
+    };
+  },
 });
 
 interface HeadingItem {
@@ -407,6 +421,25 @@ export default function LegalDetailPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+      <JsonLd
+        data={[
+          buildArticleSchema({
+            headline: post.title,
+            description: post.excerpt || post.title,
+            path: `/phap-ly/${slug}`,
+            image: post.cover_image,
+            datePublished: post.published_at || post.created_at,
+            dateModified: post.updated_at || post.published_at || post.created_at,
+            authorName: post.author,
+            articleType: "Article",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Trang chủ", path: "/" },
+            { name: "Pháp lý BĐS", path: "/phap-ly" },
+            { name: post.title, path: `/phap-ly/${slug}` },
+          ]),
+        ]}
+      />
       <Header />
 
       {/* BREADCRUMB */}

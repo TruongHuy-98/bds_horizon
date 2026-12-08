@@ -41,20 +41,33 @@ import planMap from "@/assets/planning-map.jpg";
 import agent1 from "@/assets/agent-1.jpg";
 import agent2 from "@/assets/agent-2.jpg";
 import agent3 from "@/assets/agent-3.jpg";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCanonicalLink,
+  buildBreadcrumbSchema,
+  buildProjectSchema,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/du-an/$slug")({
   component: ProjectDetailPage,
-  head: ({ params }) => ({
-    meta: [
-      { title: `${params.slug.toUpperCase().replace(/-/g, " ")} — Chi tiết dự án | Da Nang Real Estate` },
-      {
-        name: "description",
-        content:
-          "Thông tin chi tiết dự án: vị trí, tiện ích, mặt bằng, tiến độ thi công và bảng giá dự kiến tại Đà Nẵng.",
-      },
-      { property: "og:image", content: hero },
-    ],
-  }),
+  head: ({ params }) => {
+    const path = `/du-an/${params.slug}`;
+    const title = `${params.slug.toUpperCase().replace(/-/g, " ")} — Chi tiết dự án | BDS Horizon`;
+    const description =
+      "Thông tin chi tiết dự án: vị trí, tiện ích, mặt bằng, tiến độ thi công và bảng giá dự kiến tại Đà Nẵng.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: toAbsoluteUrl(path) },
+        { property: "og:image", content: toAbsoluteUrl(hero) },
+      ],
+      links: [buildCanonicalLink(path)],
+    };
+  },
 });
 
 const amenities = [
@@ -234,6 +247,26 @@ function ProjectDetailPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
+      <JsonLd
+        data={[
+          buildProjectSchema({
+            name: project.name,
+            description:
+              typeof project.description === "string"
+                ? project.description.replace(/<[^>]+>/g, "").slice(0, 220)
+                : `Thông tin chi tiết dự án ${project.name} tại Đà Nẵng.`,
+            path: `/du-an/${slug}`,
+            image: project.image_url || hero,
+            location: project.location,
+            developer: project.developer,
+          }),
+          buildBreadcrumbSchema([
+            { name: "Trang chủ", path: "/" },
+            { name: "Dự án BĐS", path: "/du-an" },
+            { name: project.name, path: `/du-an/${slug}` },
+          ]),
+        ]}
+      />
       <Header />
 
       {/* In-page sticky navigation subheader */}

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, MapPin, Phone, CalendarDays, Compass, MoveHorizontal, CheckCircle2, ShieldCheck, Eye } from "lucide-react";
+import { MapPin, Phone, CalendarDays, Compass, MoveHorizontal, CheckCircle2, ShieldCheck, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ListingItem } from "@/data/listingsData";
 import { toast } from "sonner";
+import { SaveListingButton } from "@/components/listings/SaveListingButton";
 
 interface PropertyListingCardProps {
   item: ListingItem;
@@ -11,7 +12,6 @@ interface PropertyListingCardProps {
 }
 
 export function PropertyListingCard({ item, onSelect }: PropertyListingCardProps) {
-  const [isSaved, setIsSaved] = useState(false);
   const [showPhone, setShowPhone] = useState(false);
 
   const detailPath = item.listingType === "rent" ? "/nha-dat-cho-thue/$slug" : "/nha-dat-ban/$slug";
@@ -25,17 +25,6 @@ export function PropertyListingCard({ item, onSelect }: PropertyListingCardProps
     } else {
       navigator.clipboard.writeText(item.brokerPhone);
       toast.info(`Đã sao chép số điện thoại: ${item.brokerPhone}`);
-    }
-  };
-
-  const handleToggleSave = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsSaved(!isSaved);
-    if (!isSaved) {
-      toast.success("Đã lưu tin đăng vào danh sách yêu thích.");
-    } else {
-      toast.info("Đã xóa tin khỏi danh sách yêu thích.");
     }
   };
 
@@ -95,17 +84,7 @@ export function PropertyListingCard({ item, onSelect }: PropertyListingCardProps
               <span className="hidden xs:inline">Xem nhanh</span>
             </button>
           )}
-          <button
-            onClick={handleToggleSave}
-            className={`h-8 w-8 rounded-full flex items-center justify-center transition-colors shadow backdrop-blur-sm ${
-              isSaved
-                ? "bg-rose-500 text-white"
-                : "bg-black/50 hover:bg-black/75 text-white"
-            }`}
-            title={isSaved ? "Bỏ lưu" : "Lưu tin"}
-          >
-            <Heart className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-          </button>
+          <SaveListingButton slug={item.slug} type={item.listingType} size="sm" />
         </div>
       </div>
 
