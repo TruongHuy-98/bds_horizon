@@ -230,8 +230,8 @@ export function HeaderProfileDropdown({
             </DropdownMenuItem>
           )}
 
-          {/* Đăng tin mới (if admin or broker) */}
-          {(role === "admin" || role === "broker") && (
+          {/* Đăng tin & Tin của tôi (mọi tài khoản đã đăng nhập) */}
+          {role !== "guest" && (
             <DropdownMenuItem asChild>
               <Link
                 to="/admin"
@@ -239,9 +239,11 @@ export function HeaderProfileDropdown({
               >
                 <PlusCircle className="size-4 text-blue-600" />
                 <div className="flex-1">
-                  <span>Đăng tin BĐS</span>
+                  <span>{role === "admin" ? "Đăng tin BĐS" : "Đăng tin & Tin của tôi"}</span>
                   <span className="block text-[10px] text-muted-foreground font-normal">
-                    Tạo bài đăng tin bán / cho thuê
+                    {role === "admin"
+                      ? "Tạo bài đăng tin bán / cho thuê"
+                      : "Đăng tin BĐS mới & theo dõi duyệt tin"}
                   </span>
                 </div>
               </Link>

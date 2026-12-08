@@ -9,6 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { HeaderProfileDropdown } from "@/components/profile/HeaderProfileDropdown";
 import { toast } from "sonner";
@@ -596,11 +603,11 @@ const systemNavItems: { key: SectionKey; label: string; icon: any; category: str
 
 const accountNavItems: { key: SectionKey; label: string; icon: any; category: string }[] = [
   { key: "users", label: "Danh sách Thành viên", icon: Users, category: "account" },
-  { key: "broker-plans", label: "Quản lý & Gói cước Môi giới", icon: BadgeCheck, category: "account" },
+  { key: "broker-plans", label: "Gói cước Môi giới", icon: BadgeCheck, category: "account" },
 ];
 
 const examNavItems: { key: SectionKey; label: string; icon: any; category: string }[] = [
-  { key: "exams", label: "Quản lý Đề thi & Câu hỏi", icon: FileText, category: "exam" },
+  { key: "exams", label: "Đề thi & Câu hỏi", icon: FileText, category: "exam" },
   { key: "exam-results", label: "Kết quả & Người thi", icon: Users, category: "exam" },
 ];
 
@@ -635,43 +642,8 @@ function AdminPage() {
     );
   }
 
-  // Unauthorized page for normal registered users/guests (Khách hàng)
-  if (role === "user" || isGuest) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B192C] px-4 py-12 relative overflow-hidden">
-        <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-blue-900/20 blur-[120px] pointer-events-none"></div>
-        <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-teal-900/10 blur-[120px] pointer-events-none"></div>
-
-        <Card className="max-w-md w-full p-8 space-y-6 bg-slate-900/80 border-slate-800 backdrop-blur-xl text-white shadow-2xl relative z-10">
-          <div className="text-center space-y-2">
-            <div className="mx-auto size-14 rounded-2xl bg-red-950 text-red-400 flex items-center justify-center border border-red-800">
-              <AlertCircle className="size-8" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-red-400">
-              Không Có Quyền Truy Cập
-            </h1>
-            <p className="text-sm text-slate-400">
-              Giao diện quản trị chỉ dành cho Admin, Nhà Môi Giới hoặc Cộng tác viên. Tài khoản của bạn là Khách hàng.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <Button 
-              onClick={() => navigate({ to: "/auth" })}
-              className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-medium transition-all duration-200"
-            >
-              Chuyển đổi tài khoản khác
-            </Button>
-            <Button 
-              asChild
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium"
-            >
-              <Link to="/">Quay về Trang chủ</Link>
-            </Button>
-          </div>
-        </Card>
-      </div>
-    );
+  if (isGuest) {
+    return null;
   }
 
   // Filter sidebar navigation items based on Role
@@ -679,7 +651,8 @@ function AdminPage() {
     if (isAdmin) return true;
     if (isBroker && (item.key === "properties" || item.key === "exams")) return true;
     if (isCollaborator && item.key === "news") return true;
-    if (item.key === "overview") return true; // Everyone sees overview
+    if (role === "user" && item.key === "properties") return true;
+    if (role !== "user" && item.key === "overview") return true;
     return false;
   });
 
@@ -688,11 +661,17 @@ function AdminPage() {
   const filteredExamItems = filteredNavItems.filter((item) => item.category === "exam");
 
   const currentNavKeys = filteredNavItems.map(item => item.key);
-  const activeSection = currentNavKeys.includes(section) ? section : currentNavKeys[0] || "overview";
+  const activeSection = currentNavKeys.includes(section) ? section : currentNavKeys[0] || "properties";
   const currentSection = navItems.find((n) => n.key === activeSection)!;
 
   // Render role text badge
-  const roleLabel = isAdmin ? "Quản trị viên" : isBroker ? "Nhà Môi Giới" : "Cộng tác viên";
+  const roleLabel = isAdmin
+    ? "Quản trị viên"
+    : isBroker
+      ? "Nhà Môi Giới"
+      : isCollaborator
+        ? "Cộng tác viên"
+        : "Thành viên";
 
   return (
     <div className="h-screen overflow-hidden flex bg-slate-50/50 text-slate-900 relative">
@@ -712,75 +691,59 @@ function AdminPage() {
         ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
       `}>
         {/* Sidebar Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-800/60">
+        <div className="h-16 flex items-center justify-between px-5 border-b border-white/10 shrink-0">
           <Link to="/" className="flex items-center gap-2.5 hover:opacity-95 transition-opacity">
-            <div className="size-9 rounded-xl bg-gradient-to-tr from-blue-600 to-teal-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-blue-500/10">
+            <div className="size-8 rounded-lg bg-gradient-to-tr from-blue-600 to-teal-500 text-white flex items-center justify-center font-bold text-base shrink-0">
               H
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-wider uppercase bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">Horizon Realty</span>
-              <span className="text-[10px] text-teal-400 font-semibold tracking-wider uppercase">Bảng Quản Trị</span>
+              <span className="text-sm font-bold tracking-wider uppercase text-white leading-tight">
+                Horizon Realty
+              </span>
+              <span className="text-[10px] text-teal-400 font-semibold tracking-wider uppercase">
+                {isAdmin ? "Bảng Quản Trị" : "Kênh Đăng Tin"}
+              </span>
             </div>
           </Link>
-          <button className="lg:hidden p-1 text-slate-400 hover:text-white" onClick={() => setMobileOpen(false)}>
+          <button
+            type="button"
+            className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-md cursor-pointer"
+            onClick={() => setMobileOpen(false)}
+          >
             <X className="size-5" />
           </button>
         </div>
 
-        {/* Admin Card */}
-        <div 
-          onClick={openProfileModal}
-          className="p-3 mx-4 my-3 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-blue-500/40 rounded-xl flex items-center gap-3 cursor-pointer transition-all duration-200 group shadow-sm"
-          title="Bấm để xem và chỉnh sửa hồ sơ cá nhân"
-        >
-          <div className="relative shrink-0">
-            <Avatar className="size-10 ring-1 ring-blue-500/30 group-hover:ring-blue-400/60 transition-all">
-              <AvatarImage src={profile?.avatar} alt={profile?.name} className="object-cover" />
-              <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-teal-500 text-white font-bold text-xs">
-                {profile?.name?.charAt(0).toUpperCase() || role.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-semibold text-slate-200 truncate group-hover:text-white transition-colors">
-              {profile?.name || (isMock ? `Mock ${roleLabel}` : user?.email)}
-            </div>
-            <div className="text-[10px] text-teal-400 flex items-center gap-1 font-medium mt-0.5">
-              <span className="size-1.5 rounded-full bg-teal-400 animate-pulse"></span>
-              {roleLabel}
-            </div>
-          </div>
-          <UserCog className="size-4 text-slate-400 group-hover:text-blue-400 transition-colors shrink-0" />
-        </div>
-
         {/* Sidebar Content (Navigation) */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar-dark px-3 py-3 space-y-6">
+        <div className="flex-1 overflow-y-auto custom-scrollbar-dark px-3 py-4 space-y-5">
           {filteredSystemItems.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">QUẢN LÝ HỆ THỐNG</div>
-              <nav className="space-y-1">
+            <div>
+              <div className="px-3 text-[11px] font-semibold text-slate-400/70 uppercase tracking-wider mb-1.5">
+                Quản lý hệ thống
+              </div>
+              <nav className="space-y-0.5">
                 {filteredSystemItems.map((item) => {
                   const isActive = activeSection === item.key;
                   return (
                     <button
                       key={item.key}
+                      type="button"
                       onClick={() => {
                         setSection(item.key);
                         setMobileOpen(false);
                       }}
-                      className={`
-                        w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group
-                        ${isActive 
-                          ? "bg-blue-600/10 text-blue-400 border-l-4 border-blue-500 pl-2 font-semibold" 
-                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/30"}
-                      `}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-white/10 text-white font-medium"
+                          : "text-slate-300/75 font-normal hover:text-white hover:bg-white/5"
+                      }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <item.icon className={`size-4.5 transition-colors ${isActive ? "text-blue-400" : "text-slate-400 group-hover:text-slate-300"}`} />
-                        <span>{item.label}</span>
-                      </div>
-                      <ChevronRight className={`size-3.5 transition-transform duration-200 opacity-0 group-hover:opacity-100 ${isActive ? "opacity-100 text-blue-400 translate-x-0.5" : "text-slate-500"}`} />
+                      <item.icon
+                        className={`size-4 shrink-0 transition-colors ${
+                          isActive ? "text-sky-400" : "text-slate-400"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </button>
                   );
                 })}
@@ -789,33 +752,33 @@ function AdminPage() {
           )}
 
           {filteredAccountItems.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-3 text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-1.5 font-bold">
-                <UserCheck className="size-3.5 text-blue-400" />
-                <span>QUẢN LÝ TÀI KHOẢN</span>
+            <div>
+              <div className="px-3 text-[11px] font-semibold text-slate-400/70 uppercase tracking-wider mb-1.5">
+                Quản lý tài khoản
               </div>
-              <nav className="space-y-1">
+              <nav className="space-y-0.5">
                 {filteredAccountItems.map((item) => {
                   const isActive = activeSection === item.key;
                   return (
                     <button
                       key={item.key}
+                      type="button"
                       onClick={() => {
                         setSection(item.key);
                         setMobileOpen(false);
                       }}
-                      className={`
-                        w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group
-                        ${isActive 
-                          ? "bg-blue-600/10 text-blue-400 border-l-4 border-blue-500 pl-2 font-semibold" 
-                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/30"}
-                      `}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-white/10 text-white font-medium"
+                          : "text-slate-300/75 font-normal hover:text-white hover:bg-white/5"
+                      }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <item.icon className={`size-4.5 transition-colors ${isActive ? "text-blue-400" : "text-slate-400 group-hover:text-slate-300"}`} />
-                        <span>{item.label}</span>
-                      </div>
-                      <ChevronRight className={`size-3.5 transition-transform duration-200 opacity-0 group-hover:opacity-100 ${isActive ? "opacity-100 text-blue-400 translate-x-0.5" : "text-slate-500"}`} />
+                      <item.icon
+                        className={`size-4 shrink-0 transition-colors ${
+                          isActive ? "text-sky-400" : "text-slate-400"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </button>
                   );
                 })}
@@ -824,33 +787,33 @@ function AdminPage() {
           )}
 
           {filteredExamItems.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-3 text-[10px] font-bold text-teal-400 uppercase tracking-widest mb-2 flex items-center gap-1.5 font-bold">
-                <GraduationCap className="size-3.5 text-teal-400" />
-                <span>QUẢN LÝ ÔN THI</span>
+            <div>
+              <div className="px-3 text-[11px] font-semibold text-slate-400/70 uppercase tracking-wider mb-1.5">
+                Quản lý ôn thi
               </div>
-              <nav className="space-y-1">
+              <nav className="space-y-0.5">
                 {filteredExamItems.map((item) => {
                   const isActive = activeSection === item.key;
                   return (
                     <button
                       key={item.key}
+                      type="button"
                       onClick={() => {
                         setSection(item.key);
                         setMobileOpen(false);
                       }}
-                      className={`
-                        w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group
-                        ${isActive 
-                          ? "bg-teal-500/10 text-teal-400 border-l-4 border-teal-400 pl-2 font-semibold" 
-                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/30"}
-                      `}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-white/10 text-white font-medium"
+                          : "text-slate-300/75 font-normal hover:text-white hover:bg-white/5"
+                      }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <item.icon className={`size-4.5 transition-colors ${isActive ? "text-teal-400" : "text-slate-400 group-hover:text-slate-300"}`} />
-                        <span>{item.label}</span>
-                      </div>
-                      <ChevronRight className={`size-3.5 transition-transform duration-200 opacity-0 group-hover:opacity-100 ${isActive ? "opacity-100 text-teal-400 translate-x-0.5" : "text-slate-500"}`} />
+                      <item.icon
+                        className={`size-4 shrink-0 transition-colors ${
+                          isActive ? "text-sky-400" : "text-slate-400"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </button>
                   );
                 })}
@@ -858,29 +821,31 @@ function AdminPage() {
             </div>
           )}
 
-          <div className="space-y-1">
-            <div className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 font-semibold">TRANG CHỦ</div>
+          <div>
+            <div className="px-3 text-[11px] font-semibold text-slate-400/70 uppercase tracking-wider mb-1.5">
+              Trang chủ
+            </div>
             <Link
               to="/"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 transition-all duration-200"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-normal text-slate-300/75 hover:text-white hover:bg-white/5 transition-colors"
             >
-              <Home className="size-4.5 text-slate-400" />
-              <span>Quay về Website chính</span>
+              <Home className="size-4 shrink-0 text-slate-400" />
+              <span className="truncate">Trang chủ Website</span>
             </Link>
           </div>
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-slate-800/60 space-y-2.5">
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-950/20 font-medium py-2 px-3 h-auto"
+        <div className="p-3 border-t border-white/10 space-y-2 shrink-0">
+          <button
+            type="button"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
             onClick={handleSignOut}
           >
-            <LogOut className="size-4 mr-3 text-red-400" />
-            Đăng xuất
-          </Button>
-          <div className="text-[10px] text-slate-600 text-center">
+            <LogOut className="size-4 shrink-0" />
+            <span>Đăng xuất</span>
+          </button>
+          <div className="text-[11px] text-slate-500 px-3">
             BDS Horizon Admin v1.2
           </div>
         </div>
@@ -960,39 +925,189 @@ function AdminPage() {
 }
 
 /* ---------- 1. OVERVIEW SECTION ---------- */
+type RecentContentItem = {
+  id: string;
+  kind: "property" | "project" | "news";
+  title: string;
+  published: boolean;
+  created_at: string;
+  section: SectionKey;
+};
+
+function formatRelativeTimeVi(iso?: string | null) {
+  if (!iso) return "";
+  try {
+    const diffMs = Date.now() - new Date(iso).getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 1) return "Vừa xong";
+    if (diffMins < 60) return `${diffMins} phút trước`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours} giờ trước`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays < 30) return `${diffDays} ngày trước`;
+    return new Date(iso).toLocaleDateString("vi-VN");
+  } catch {
+    return "";
+  }
+}
+
+type RecentMemberItem = {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string | null;
+  role: string;
+  created_at?: string | null;
+};
+
 function Overview({ onGo, isMock }: { onGo: (s: SectionKey) => void; isMock: boolean }) {
-  const [counts, setCounts] = useState({ properties: 0, projects: 0, news: 0 });
+  const [counts, setCounts] = useState({
+    properties: 0,
+    publishedProperties: 0,
+    pendingProperties: 0,
+    projects: 0,
+    publishedProjects: 0,
+    news: 0,
+    publishedNews: 0,
+    members: 0,
+  });
+  const [recentItems, setRecentItems] = useState<RecentContentItem[]>([]);
+  const [recentMembers, setRecentMembers] = useState<RecentMemberItem[]>([]);
   const [visitorStats, setVisitorStats] = useState({ todayVisits: 0, totalVisits: 0, uniqueIpsToday: 0 });
   const [loading, setLoading] = useState(true);
 
   const fetchOverviewData = async () => {
     setLoading(true);
-    if (isMock) {
-      setCounts({
-        properties: LOCAL_DB.getProperties().length,
-        projects: LOCAL_DB.getProjects().length,
-        news: LOCAL_DB.getNews().length,
-      });
-    } else {
+    try {
+      const [
+        propTotal,
+        propPub,
+        projTotal,
+        projPub,
+        newsTotal,
+        newsPub,
+        latestProps,
+        latestProjs,
+        latestNews,
+      ] = await Promise.all([
+        supabase.from("properties").select("id", { count: "exact", head: true }),
+        supabase.from("properties").select("id", { count: "exact", head: true }).eq("published", true),
+        supabase.from("projects").select("id", { count: "exact", head: true }),
+        supabase.from("projects").select("id", { count: "exact", head: true }).eq("published", true),
+        supabase.from("news_posts").select("id", { count: "exact", head: true }),
+        supabase.from("news_posts").select("id", { count: "exact", head: true }).eq("published", true),
+        supabase
+          .from("properties")
+          .select("id, title, published, created_at")
+          .order("created_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("projects")
+          .select("id, name, published, created_at")
+          .order("created_at", { ascending: false })
+          .limit(3),
+        supabase
+          .from("news_posts")
+          .select("id, title, published, created_at")
+          .order("created_at", { ascending: false })
+          .limit(3),
+      ]);
+
+      const totalP = propTotal.count || 0;
+      const pubP = propPub.count || 0;
+
+      // Tải danh sách thành viên mới nhất từ user_roles + profiles
+      let memberTotal = 0;
+      let memberList: RecentMemberItem[] = [];
       try {
-        const [p, pr, n] = await Promise.all([
-          supabase.from("properties").select("id", { count: "exact", head: true }),
-          supabase.from("projects").select("id", { count: "exact", head: true }),
-          supabase.from("news_posts").select("id", { count: "exact", head: true }),
+        const [rolesRes, profilesRes] = await Promise.all([
+          supabase
+            .from("user_roles")
+            .select("user_id, role, created_at", { count: "exact" })
+            .order("created_at", { ascending: false })
+            .limit(6),
+          (supabase as any)
+            .from("profiles")
+            .select("id, name, email, avatar, role, created_at")
+            .order("created_at", { ascending: false })
+            .limit(6),
         ]);
-        setCounts({
-          properties: p.count || 0,
-          projects: pr.count || 0,
-          news: n.count || 0,
-        });
-      } catch (e) {
-        console.error("Overview error, falling back to mock:", e);
-        setCounts({
-          properties: LOCAL_DB.getProperties().length,
-          projects: LOCAL_DB.getProjects().length,
-          news: LOCAL_DB.getNews().length,
-        });
+
+        const roleMap = new Map<string, { role: string; created_at?: string }>();
+        for (const r of rolesRes.data || []) {
+          roleMap.set(r.user_id, { role: r.role, created_at: r.created_at });
+        }
+
+        const profRows: any[] = Array.isArray(profilesRes.data) ? profilesRes.data : [];
+        if (profRows.length > 0) {
+          memberTotal = Math.max(rolesRes.count || 0, profRows.length);
+          memberList = profRows.slice(0, 5).map((p) => ({
+            id: p.id,
+            name: p.name || p.email?.split("@")[0] || `Thành viên`,
+            email: p.email || "",
+            avatar: p.avatar || null,
+            role: roleMap.get(p.id)?.role || p.role || "user",
+            created_at: p.created_at || roleMap.get(p.id)?.created_at,
+          }));
+        } else if ((rolesRes.data || []).length > 0) {
+          memberTotal = rolesRes.count || (rolesRes.data || []).length;
+          memberList = (rolesRes.data || []).slice(0, 5).map((r) => ({
+            id: r.user_id,
+            name: `Tài khoản #${r.user_id.slice(0, 6)}`,
+            email: "",
+            avatar: null,
+            role: r.role,
+            created_at: r.created_at,
+          }));
+        }
+      } catch (memberErr) {
+        console.warn("Could not load recent members:", memberErr);
       }
+
+      setRecentMembers(memberList);
+      setCounts({
+        properties: totalP,
+        publishedProperties: pubP,
+        pendingProperties: Math.max(0, totalP - pubP),
+        projects: projTotal.count || 0,
+        publishedProjects: projPub.count || 0,
+        news: newsTotal.count || 0,
+        publishedNews: newsPub.count || 0,
+        members: memberTotal,
+      });
+
+      const merged: RecentContentItem[] = [
+        ...(latestProps.data || []).map((x) => ({
+          id: `prop-${x.id}`,
+          kind: "property" as const,
+          title: x.title,
+          published: Boolean(x.published),
+          created_at: x.created_at,
+          section: "properties" as SectionKey,
+        })),
+        ...(latestProjs.data || []).map((x) => ({
+          id: `proj-${x.id}`,
+          kind: "project" as const,
+          title: x.name,
+          published: Boolean(x.published),
+          created_at: x.created_at,
+          section: "projects" as SectionKey,
+        })),
+        ...(latestNews.data || []).map((x) => ({
+          id: `news-${x.id}`,
+          kind: "news" as const,
+          title: x.title,
+          published: Boolean(x.published),
+          created_at: x.created_at,
+          section: "news" as SectionKey,
+        })),
+      ]
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .slice(0, 6);
+
+      setRecentItems(merged);
+    } catch (e) {
+      console.error("Overview error:", e);
     }
 
     try {
@@ -1009,233 +1124,387 @@ function Overview({ onGo, isMock }: { onGo: (s: SectionKey) => void; isMock: boo
     fetchOverviewData();
   }, [isMock]);
 
-  const cards: { 
-    key: string; 
-    label: string; 
-    value: number; 
-    icon: any; 
-    color: string; 
-    desc: string;
+  const cards: {
+    key: string;
+    label: string;
+    value: number;
+    icon: any;
+    subtext: string;
+    highlightPending?: boolean;
     onClick?: () => void;
   }[] = [
-    { 
-      key: "properties", 
-      label: "Tin đăng bất động sản", 
-      value: counts.properties, 
+    {
+      key: "properties",
+      label: "Tin đăng BĐS",
+      value: counts.properties,
       icon: Building2,
-      color: "from-blue-600 to-indigo-500",
-      desc: "Tin mua bán, cho thuê nhà đất",
+      subtext:
+        counts.pendingProperties > 0
+          ? `${counts.pendingProperties} tin đang chờ duyệt`
+          : `${counts.publishedProperties} tin đang công khai`,
+      highlightPending: counts.pendingProperties > 0,
     },
-    { 
-      key: "projects", 
-      label: "Dự án bất động sản", 
-      value: counts.projects, 
+    {
+      key: "projects",
+      label: "Dự án BĐS",
+      value: counts.projects,
       icon: Landmark,
-      color: "from-teal-500 to-emerald-400",
-      desc: "Dự án đô thị, căn hộ quy mô",
+      subtext: `${counts.publishedProjects} dự án đang hiển thị`,
     },
-    { 
-      key: "news", 
-      label: "Tin bài tin tức", 
-      value: counts.news, 
+    {
+      key: "news",
+      label: "Tin tức & Pháp lý",
+      value: counts.news,
       icon: Newspaper,
-      color: "from-amber-500 to-orange-400",
-      desc: "Tin quy hoạch, thị trường BĐS",
+      subtext: `${counts.publishedNews} bài đã xuất bản`,
     },
     {
       key: "visitor_logs",
-      label: "LƯỢT TRUY CẬP HÔM NAY",
+      label: "Truy cập hôm nay",
       value: visitorStats.todayVisits,
       icon: Users,
-      color: "from-purple-600 to-indigo-600",
-      desc: `Tổng: ${visitorStats.totalVisits.toLocaleString()} lượt mọi thời điểm`,
+      subtext: `Tổng ${visitorStats.totalVisits.toLocaleString("vi-VN")} lượt · ${visitorStats.uniqueIpsToday} IP hôm nay`,
       onClick: () => {
         const el = document.getElementById("visitor-logs-table");
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       },
     },
   ];
 
-  const recentActivities = [
-    { action: "Đăng tin mới", target: "Căn hộ Luxury Horizon View Sông Hàn", time: "Vừa xong", user: "Admin" },
-    { action: "Chỉnh sửa dự án", target: "Sun Cosmo Residence", time: "10 phút trước", user: "Admin" },
-    { action: "Bật công khai bài viết", target: "Đà Nẵng công bố bản đồ quy hoạch...", time: "1 giờ trước", user: "Admin" },
-    { action: "Xóa tin đăng tạm", target: "Đất nền dự án Hòa Xuân giá rẻ", time: "3 giờ trước", user: "Admin" },
-  ];
+  const propPct = counts.properties > 0 ? Math.round((counts.publishedProperties / counts.properties) * 100) : 0;
+  const projPct = counts.projects > 0 ? Math.round((counts.publishedProjects / counts.projects) * 100) : 0;
+  const newsPct = counts.news > 0 ? Math.round((counts.publishedNews / counts.news) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      {/* Header section card */}
-      <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-6 sm:p-8 rounded-2xl text-white shadow-lg relative overflow-hidden">
-        <div className="absolute right-0 bottom-0 opacity-10 translate-x-12 translate-y-12 select-none">
-          <Activity className="size-72 text-white" />
-        </div>
-        <div className="relative z-10 space-y-2">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Xin chào, Chào mừng bạn trở lại!</h2>
-          <p className="text-sm text-slate-300 max-w-xl">
-            Đây là giao diện điều hành chính của hệ thống cổng thông tin BDS Horizon. Tại đây bạn có thể quản lý, kiểm duyệt toàn bộ tin đăng bất động sản, dự án quy hoạch và tin tức nóng hổi trong ngày.
+      {/* Compact Page Heading */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">Tổng quan hệ thống</h2>
+          <p className="text-xs text-muted-foreground">
+            Số liệu thực từ Supabase về tin đăng, dự án, bài viết và lưu lượng truy cập website.
           </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={fetchOverviewData}
+            disabled={loading}
+            className="h-9 px-3 text-xs border-border bg-card cursor-pointer"
+          >
+            <RotateCcw className={`size-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            Làm mới
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => onGo("properties")}
+            className="h-9 px-4 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium cursor-pointer"
+          >
+            <Plus className="size-3.5 mr-1.5" />
+            Quản lý tin đăng
+          </Button>
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* 4 Flat KPI Cards */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => (
-          <Card
+          <div
             key={c.key}
-            className="group p-6 cursor-pointer hover:shadow-lg border-slate-100 hover:border-slate-200/80 transition-all duration-300 bg-white relative overflow-hidden"
-            onClick={() => {
-              if (c.onClick) {
-                c.onClick();
-              } else {
-                onGo(c.key as SectionKey);
-              }
-            }}
+            onClick={() => (c.onClick ? c.onClick() : onGo(c.key as SectionKey))}
+            className="group rounded-xl border border-border/80 bg-card p-5 cursor-pointer hover:border-primary/40 transition-colors"
           >
-            {/* Top Indicator bar */}
-            <div className="flex items-center justify-between relative z-10">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{c.label}</p>
-                {loading ? (
-                  <div className="h-9 w-16 bg-slate-100 animate-pulse rounded-md mt-1"></div>
-                ) : (
-                  <p className="text-3xl font-bold text-slate-950 tracking-tight mt-1">{c.value.toLocaleString()}</p>
-                )}
-              </div>
-              <div className={`size-12 rounded-xl bg-gradient-to-tr ${c.color} text-white flex items-center justify-center shadow-lg shadow-blue-500/5 group-hover:scale-110 transition-transform duration-300`}>
-                <c.icon className="size-6" />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-muted-foreground">{c.label}</span>
+              <div className="size-8 rounded-lg bg-muted/70 text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+                <c.icon className="size-4" />
               </div>
             </div>
-            
-            <div className="text-xs text-slate-400 font-medium mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
-              <span className="truncate pr-2">{c.desc}</span>
-              <span className="text-blue-600 hover:underline inline-flex items-center gap-0.5 shrink-0">
-                {c.key === "visitor_logs" ? "Chi tiết" : "Quản lý"} <ArrowUpRight className="size-3" />
+
+            {loading ? (
+              <div className="h-8 w-16 bg-muted animate-pulse rounded mt-2.5" />
+            ) : (
+              <div className="text-3xl font-semibold text-foreground tracking-tight tabular-nums mt-2">
+                {c.value.toLocaleString("vi-VN")}
+              </div>
+            )}
+
+            <div className="mt-3 pt-3 border-t border-border/50 flex items-center justify-between gap-2 text-xs">
+              <span
+                className={`truncate ${
+                  c.highlightPending ? "text-amber-700 font-medium" : "text-muted-foreground"
+                }`}
+              >
+                {c.subtext}
               </span>
+              <ArrowUpRight className="size-3.5 text-muted-foreground group-hover:text-primary shrink-0 transition-colors" />
             </div>
-          </Card>
+          </div>
         ))}
       </div>
 
-      {/* Main Stats Grid */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        
-        {/* Recent Activities List */}
-        <Card className="lg:col-span-2 p-6 border-slate-100 bg-white space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b">
-            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <Activity className="size-5 text-blue-600" />
-              Nhật ký hoạt động hệ thống
-            </h3>
-            <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-50 font-semibold border-none">
-              Thời gian thực
-            </Badge>
+      {/* Real Activity + Real Content Health */}
+      <div className="grid lg:grid-cols-3 gap-4">
+        {/* Recent Real Content Updates */}
+        <div className="lg:col-span-2 rounded-xl border border-border/80 bg-card overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-border/70 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground">Cập nhật nội dung gần đây</h3>
+            <span className="text-xs text-muted-foreground">Dữ liệu thực từ Supabase</span>
           </div>
-          <div className="flow-root">
-            <ul className="-mb-8">
-              {recentActivities.map((act, actIdx) => (
-                <li key={actIdx}>
-                  <div className="relative pb-8">
-                    {actIdx !== recentActivities.length - 1 ? (
-                      <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-slate-100" aria-hidden="true" />
-                    ) : null}
-                    <div className="relative flex space-x-3">
-                      <div>
-                        <span className={`size-8 rounded-full flex items-center justify-center ring-8 ring-white ${
-                          act.action.includes("Đăng") ? "bg-emerald-50 text-emerald-600" :
-                          act.action.includes("Chỉnh") ? "bg-blue-50 text-blue-600" :
-                          act.action.includes("Xóa") ? "bg-red-50 text-red-600" : "bg-slate-100 text-slate-600"
-                        }`}>
-                          <Activity className="size-4" />
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0 pt-1.5 flex justify-between space-x-4">
-                        <div>
-                          <p className="text-sm text-slate-600">
-                            <span className="font-bold text-slate-900">{act.action}</span>:{" "}
-                            <span className="text-slate-700 italic">"{act.target}"</span>
-                          </p>
-                        </div>
-                        <div className="text-right text-xs whitespace-nowrap text-slate-400 font-medium">
-                          <span>{act.time}</span>
+
+          {loading ? (
+            <div className="p-6 space-y-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-9 bg-muted/60 animate-pulse rounded-lg" />
+              ))}
+            </div>
+          ) : recentItems.length === 0 ? (
+            <div className="p-10 text-center text-xs text-muted-foreground">
+              Chưa có tin đăng, dự án hoặc bài viết nào trên hệ thống.
+            </div>
+          ) : (
+            <div className="divide-y divide-border/60">
+              {recentItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onGo(item.section)}
+                  className="w-full px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-muted/30 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-muted text-muted-foreground shrink-0">
+                      {item.kind === "property"
+                        ? "Tin BĐS"
+                        : item.kind === "project"
+                          ? "Dự án"
+                          : "Tin tức"}
+                    </span>
+                    <span className="text-sm font-medium text-foreground truncate">{item.title}</span>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                        item.published ? "text-emerald-700" : "text-amber-700"
+                      }`}
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${
+                          item.published ? "bg-emerald-600" : "bg-amber-500"
+                        }`}
+                      />
+                      {item.published ? "Công khai" : "Chờ duyệt"}
+                    </span>
+                    <span className="text-xs text-muted-foreground tabular-nums hidden sm:inline">
+                      {formatRelativeTimeVi(item.created_at)}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Real Content Status Summary */}
+        <div className="rounded-xl border border-border/80 bg-card overflow-hidden flex flex-col">
+          <div className="px-5 py-3.5 border-b border-border/70 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground">Tình trạng xuất bản</h3>
+            <span className="text-xs font-medium text-emerald-700 inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              Production
+            </span>
+          </div>
+
+          <div className="p-5 space-y-4 flex-1">
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Tin BĐS công khai</span>
+                <span className="font-medium text-foreground tabular-nums">
+                  {counts.publishedProperties}/{counts.properties} ({propPct}%)
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${propPct}%` }} />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Dự án hiển thị</span>
+                <span className="font-medium text-foreground tabular-nums">
+                  {counts.publishedProjects}/{counts.projects} ({projPct}%)
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-teal rounded-full transition-all" style={{ width: `${projPct}%` }} />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Bài viết xuất bản</span>
+                <span className="font-medium text-foreground tabular-nums">
+                  {counts.publishedNews}/{counts.news} ({newsPct}%)
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-primary/70 rounded-full transition-all" style={{ width: `${newsPct}%` }} />
+              </div>
+            </div>
+
+            {counts.pendingProperties > 0 && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => onGo("properties")}
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-amber-900 text-xs font-medium flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <span>Có {counts.pendingProperties} tin đang chờ duyệt</span>
+                  <span className="font-semibold">Duyệt ngay →</span>
+                </button>
+              </div>
+            )}
+
+            <div className="pt-2 border-t border-border/60 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Cơ sở dữ liệu</span>
+                <span className="font-medium text-foreground">Supabase PostgreSQL</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">IP duy nhất hôm nay</span>
+                <span className="font-medium text-foreground tabular-nums">
+                  {visitorStats.uniqueIpsToday.toLocaleString("vi-VN")}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Split: Visitor Logs (5 rows) + Recent Members */}
+      <div className="grid lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-7 min-w-0">
+          <VisitorLogsSection
+            isMock={isMock}
+            pageSize={5}
+            onLogsUpdated={() => {
+              getVisitorStats(isMock).then(setVisitorStats);
+            }}
+          />
+        </div>
+
+        <div className="lg:col-span-5 rounded-xl border border-border/80 bg-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-border/70 flex items-center justify-between gap-2">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground">Thành viên gần đây</h3>
+                <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground font-medium">
+                  {counts.members}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Tài khoản đã đăng ký &amp; phân quyền hệ thống.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onGo("users")}
+              className="h-8 px-3 text-xs border-border bg-background cursor-pointer shrink-0"
+            >
+              Xem tất cả
+              <ArrowUpRight className="size-3.5 ml-1" />
+            </Button>
+          </div>
+
+          {loading ? (
+            <div className="p-5 space-y-3">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="h-11 bg-muted/60 animate-pulse rounded-lg" />
+              ))}
+            </div>
+          ) : recentMembers.length === 0 ? (
+            <div className="p-10 text-center space-y-2">
+              <Users className="size-8 mx-auto text-muted-foreground/40" />
+              <p className="text-xs text-muted-foreground">Chưa có dữ liệu thành viên.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border/60">
+              {recentMembers.map((m) => {
+                const roleBadge =
+                  m.role === "admin"
+                    ? { label: "Quản trị viên", cls: "bg-primary/10 text-primary" }
+                    : m.role === "broker"
+                      ? { label: "Môi giới", cls: "bg-emerald-50 text-emerald-700" }
+                      : m.role === "collaborator"
+                        ? { label: "Cộng tác viên", cls: "bg-amber-50 text-amber-800" }
+                        : { label: "Thành viên", cls: "bg-muted text-muted-foreground" };
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => onGo("users")}
+                    className="w-full px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-muted/25 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Avatar className="size-8 border border-border/70 shrink-0">
+                        <AvatarImage src={m.avatar || undefined} alt={m.name} className="object-cover" />
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
+                          {m.name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{m.name}</div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {m.email || formatRelativeTimeVi(m.created_at)}
                         </div>
                       </div>
                     </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Card>
 
-        {/* System info Card */}
-        <Card className="p-6 border-slate-100 bg-white space-y-4">
-          <h3 className="font-bold text-slate-900 text-base pb-2 border-b">Thông số Server</h3>
-          <div className="space-y-4 pt-1">
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-semibold text-slate-500">
-                <span>Bộ nhớ máy chủ (RAM)</span>
-                <span className="text-slate-800">42% (1.68GB/4.0GB)</span>
-              </div>
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full" style={{ width: "42%" }}></div>
-              </div>
+                    <div className="flex flex-col items-end gap-0.5 shrink-0">
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${roleBadge.cls}`}>
+                        {roleBadge.label}
+                      </span>
+                      {m.created_at && m.email && (
+                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                          {formatRelativeTimeVi(m.created_at)}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-semibold text-slate-500">
-                <span>CPU Load</span>
-                <span className="text-slate-800">12%</span>
-              </div>
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-gradient-to-r from-teal-400 to-emerald-400 h-full rounded-full" style={{ width: "12%" }}></div>
-              </div>
-            </div>
-
-            <div className="pt-2 space-y-2 text-xs text-slate-500 font-medium">
-              <div className="flex justify-between py-1.5 border-b border-slate-50">
-                <span>Database Client</span>
-                <span className="font-bold text-slate-800">Supabase v2.106</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-50">
-                <span>Môi trường</span>
-                <Badge variant="outline" className="text-[10px] font-bold py-0 h-4 border-slate-200">
-                  {isMock ? "LOCAL_MOCK_ENV" : "PRODUCTION"}
-                </Badge>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <span>Thời gian hoạt động (Uptime)</span>
-                <span className="font-bold text-slate-800">99.99%</span>
-              </div>
-            </div>
-          </div>
-        </Card>
-
+          )}
+        </div>
       </div>
-
-      {/* Visitor Logs Section */}
-      <VisitorLogsSection
-        isMock={isMock}
-        onLogsUpdated={() => {
-          getVisitorStats(isMock).then(setVisitorStats);
-        }}
-      />
     </div>
   );
 }
 
 /* ---------- 2. PROPERTIES MANAGER ---------- */
+type AuthorInfo = {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  role?: string | null;
+};
+
 function PropertiesManager({ isMock }: { isMock: boolean }) {
   const { user, isAdmin } = useAuth();
   const [items, setItems] = useState<PropertyRow[]>([]);
+  const [authorMap, setAuthorMap] = useState<Record<string, AuthorInfo>>({});
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDistrict, setFilterDistrict] = useState("all");
   const [filterType, setFilterType] = useState("all");
   const [filterListingType, setFilterListingType] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [filterAuthor, setFilterAuthor] = useState("all");
   
   // Editor Modal states
   const [modalOpen, setModalOpen] = useState(false);
@@ -1259,7 +1528,32 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
         }
         const { data, error } = await query.order("created_at", { ascending: false });
         if (error) throw error;
-        setItems(data || []);
+        const rows = data || [];
+        setItems(rows);
+
+        // Admin: tải thông tin người đăng từ bảng profiles để hiển thị & lọc
+        if (isAdmin && rows.length > 0) {
+          const authorIds = Array.from(
+            new Set(rows.map((r) => r.created_by).filter((id): id is string => Boolean(id)))
+          );
+          if (authorIds.length > 0) {
+            try {
+              const { data: profilesData } = await (supabase as any)
+                .from("profiles")
+                .select("id, name, email, phone, role")
+                .in("id", authorIds);
+              if (Array.isArray(profilesData)) {
+                const map: Record<string, AuthorInfo> = {};
+                for (const p of profilesData) {
+                  map[p.id] = p;
+                }
+                setAuthorMap(map);
+              }
+            } catch (profileErr) {
+              console.warn("Could not load author profiles:", profileErr);
+            }
+          }
+        }
       } catch (err) {
         console.warn("Supabase fetch failed, falling back to mock storage:", err);
         setItems(LOCAL_DB.getProperties());
@@ -1295,8 +1589,9 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
       }
     }
 
-    const isPublic = formData.publishStatus === "public";
-    const isScheduled = formData.publishStatus === "scheduled";
+    // Chỉ Admin mới được tự công khai ngay; thành viên/môi giới đăng hoặc sửa sẽ vào hàng đợi Chờ duyệt
+    const isPublic = isAdmin ? formData.publishStatus === "public" : false;
+    const isScheduled = isAdmin ? formData.publishStatus === "scheduled" : false;
 
     const payload = {
       title: formData.title,
@@ -1314,7 +1609,7 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
       image_url: finalImageUrl || null,
       images: finalImages as Json,
       published: isPublic,
-      status: isScheduled ? "scheduled" : isPublic ? "available" : "draft",
+      status: !isAdmin ? "pending" : isScheduled ? "scheduled" : isPublic ? "available" : "draft",
       tags: formData.tags,
       created_by: editingItem ? editingItem.created_by : (user?.id || null),
       // Extended fields
@@ -1373,7 +1668,13 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
           error = res.error;
         }
         if (error) throw error;
-        toast.success(editingItem ? "Đã lưu thay đổi tin đăng BĐS" : "Đã đăng tin BĐS thành công!");
+        toast.success(
+          !isAdmin
+            ? "Tin đăng đã được gửi và đang chờ Quản trị viên duyệt!"
+            : editingItem
+              ? "Đã lưu thay đổi tin đăng BĐS"
+              : "Đã đăng tin BĐS thành công!"
+        );
         load();
       } catch (err: any) {
         toast.error(`Có lỗi xảy ra: ${err.message}`);
@@ -1401,18 +1702,26 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
   };
 
   const togglePublish = async (it: PropertyRow) => {
+    if (!isAdmin) {
+      toast.info("Tin đăng cần Quản trị viên phê duyệt để hiển thị công khai.");
+      return;
+    }
     if (isMock) {
       LOCAL_DB.togglePublishProperty(it.id);
       toast.success("Đã cập nhật trạng thái hiển thị (Mock DB)");
       load();
     } else {
       try {
+        const nextPublished = !it.published;
         const { error } = await supabase
           .from("properties")
-          .update({ published: !it.published })
+          .update({
+            published: nextPublished,
+            status: nextPublished ? "available" : "pending",
+          })
           .eq("id", it.id);
         if (error) throw error;
-        toast.success("Đã cập nhật trạng thái hiển thị");
+        toast.success(nextPublished ? "Đã duyệt công khai tin đăng!" : "Đã ẩn tin đăng (Chờ duyệt)");
         load();
       } catch (err: any) {
         toast.error(`Lỗi: ${err.message}`);
@@ -1425,10 +1734,14 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
   // Filtering items
   const filteredItems = items.filter((it) => {
     const isRent = isItemRent(it);
+    const author = it.created_by ? authorMap[it.created_by] : undefined;
+    const q = searchTerm.toLowerCase();
     const matchesSearch =
-      it.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      (it.address && it.address.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (it.district && it.district.toLowerCase().includes(searchTerm.toLowerCase()));
+      it.title.toLowerCase().includes(q) || 
+      (it.address && it.address.toLowerCase().includes(q)) ||
+      (it.district && it.district.toLowerCase().includes(q)) ||
+      (author?.name && author.name.toLowerCase().includes(q)) ||
+      (author?.email && author.email.toLowerCase().includes(q));
     const matchesDistrict = filterDistrict === "all" || it.district === filterDistrict;
     const matchesType = filterType === "all" || it.property_type === filterType;
     const matchesListing =
@@ -1436,11 +1749,13 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
       (filterListingType === "Cho thuê" && isRent) ||
       (filterListingType === "Bán" && !isRent);
     const matchesStatus = filterStatus === "all" || (filterStatus === "published" ? it.published : !it.published);
-    return matchesSearch && matchesDistrict && matchesType && matchesListing && matchesStatus;
+    const matchesAuthor = filterAuthor === "all" || it.created_by === filterAuthor;
+    return matchesSearch && matchesDistrict && matchesType && matchesListing && matchesStatus && matchesAuthor;
   });
 
   const saleCount = items.filter((i) => !isItemRent(i)).length;
   const rentCount = items.filter((i) => isItemRent(i)).length;
+  const pendingCount = items.filter((i) => !i.published).length;
 
   const uniqueDistricts = Array.from(new Set(items.map((i) => i.district).filter(Boolean)));
   const uniqueTypes = Array.from(new Set(items.map((i) => i.property_type).filter(Boolean)));
@@ -1451,344 +1766,463 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
     setFilterType("all");
     setFilterListingType("all");
     setFilterStatus("all");
+    setFilterAuthor("all");
   };
 
+  const hasActiveFilters =
+    searchTerm.trim() !== "" ||
+    filterDistrict !== "all" ||
+    filterType !== "all" ||
+    filterListingType !== "all" ||
+    filterStatus !== "all" ||
+    filterAuthor !== "all";
+
   return (
-    <div className="space-y-6">
-      {/* TOP HEADER BAR */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-        <div>
-          <h2 className="font-extrabold text-slate-900 text-lg flex items-center gap-2">
-            <Building2 className="size-5 text-blue-600" /> Quản lý Tin đăng BĐS (Bán & Cho thuê)
+    <div className="space-y-5">
+      {/* TOP HEADER BAR — Flat & aligned with BDS Horizon brand */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <h2 className="font-semibold text-foreground text-xl tracking-tight">
+            {isAdmin ? "Quản lý tin đăng BĐS" : "Tin đăng BĐS của tôi"}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Đăng tải và quản lý bất động sản chuẩn SEO, thông số kỹ thuật đa dạng & quản lý thư viện ảnh
+          <p className="text-xs text-muted-foreground">
+            {isAdmin
+              ? "Quản lý và kiểm duyệt toàn bộ tin bán, cho thuê từ thành viên và môi giới trên sàn."
+              : "Đăng tin bán hoặc cho thuê BĐS. Tin mới sẽ ở trạng thái Chờ duyệt trước khi hiển thị công khai."}
           </p>
         </div>
 
         <Button
           onClick={handleOpenCreateModal}
-          className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs py-5 px-5 rounded-xl shadow-lg shadow-blue-500/10 flex items-center gap-2 transition-all duration-300 cursor-pointer w-full sm:w-auto justify-center"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs h-9 px-4 rounded-lg inline-flex items-center gap-1.5 cursor-pointer w-full sm:w-auto justify-center shrink-0"
         >
           <Plus className="size-4" /> Đăng tin mới
         </Button>
       </div>
 
-      {/* FILTER & LIST SECTION */}
-      <div className="space-y-4">
-        
-        {/* TABS LỌC NHANH: TẤT CẢ / BÁN / CHO THUÊ */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
-          <div className="flex flex-wrap items-center gap-2">
+      {/* UNIFIED MANAGEMENT CONTAINER (Tabs + Filters + Data List) */}
+      <div className="rounded-xl border border-border/80 bg-card overflow-hidden">
+        {/* 1. FLAT UNDERLINE TABS */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 border-b border-border/70">
+          <div className="flex items-center gap-1 overflow-x-auto -mb-px">
             <button
               type="button"
-              onClick={() => setFilterListingType("all")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                filterListingType === "all"
-                  ? "bg-slate-900 text-white shadow-sm"
-                  : "bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-slate-100"
+              onClick={() => {
+                setFilterListingType("all");
+                if (filterStatus === "draft") setFilterStatus("all");
+              }}
+              className={`px-3 py-3 text-xs font-medium border-b-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                filterListingType === "all" && filterStatus !== "draft"
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span>Tất cả tin đăng</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                filterListingType === "all" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
-              }`}>
+              <span>Tất cả</span>
+              <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground font-medium">
                 {items.length}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setFilterListingType("Bán")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                filterListingType === "Bán"
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-emerald-50/70 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/70"
+              onClick={() => {
+                setFilterListingType("Bán");
+                if (filterStatus === "draft") setFilterStatus("all");
+              }}
+              className={`px-3 py-3 text-xs font-medium border-b-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                filterListingType === "Bán" && filterStatus !== "draft"
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span>🏷️ Trang "Nhà đất Bán"</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                filterListingType === "Bán" ? "bg-white/20 text-white" : "bg-emerald-200 text-emerald-800"
-              }`}>
+              <span>Nhà đất Bán</span>
+              <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground font-medium">
                 {saleCount}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setFilterListingType("Cho thuê")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                filterListingType === "Cho thuê"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "bg-indigo-50/70 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100/70"
+              onClick={() => {
+                setFilterListingType("Cho thuê");
+                if (filterStatus === "draft") setFilterStatus("all");
+              }}
+              className={`px-3 py-3 text-xs font-medium border-b-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                filterListingType === "Cho thuê" && filterStatus !== "draft"
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span>🔑 Trang "Nhà đất Cho thuê"</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                filterListingType === "Cho thuê" ? "bg-white/20 text-white" : "bg-indigo-200 text-indigo-800"
-              }`}>
+              <span>Nhà đất Cho thuê</span>
+              <span className="text-xs tabular-nums px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground font-medium">
                 {rentCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (filterStatus === "draft") {
+                  setFilterStatus("all");
+                } else {
+                  setFilterListingType("all");
+                  setFilterStatus("draft");
+                }
+              }}
+              className={`px-3 py-3 text-xs font-medium border-b-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                filterStatus === "draft"
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {pendingCount > 0 && (
+                <span className="size-1.5 rounded-full bg-amber-500 shrink-0" />
+              )}
+              <span>Chờ duyệt</span>
+              <span
+                className={`text-xs tabular-nums px-1.5 py-0.5 rounded-md font-medium ${
+                  pendingCount > 0
+                    ? "bg-amber-50 text-amber-700"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {pendingCount}
               </span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleResetFilters}
-              className="text-xs h-8 text-slate-600 hover:text-slate-900 border-slate-200 cursor-pointer"
-            >
-              <RotateCcw className="size-3 mr-1" /> Đặt lại bộ lọc
-            </Button>
+          <div className="flex items-center gap-2 py-2">
+            {isAdmin && filterAuthor !== "all" && (
+              <button
+                type="button"
+                onClick={() => setFilterAuthor("all")}
+                className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium bg-primary/10 text-primary hover:bg-primary/15 transition-colors cursor-pointer"
+                title="Bấm để bỏ lọc người đăng"
+              >
+                <User className="size-3.5" />
+                <span className="max-w-[140px] truncate">
+                  {authorMap[filterAuthor]?.name ||
+                    authorMap[filterAuthor]?.email ||
+                    filterAuthor.slice(0, 8)}
+                </span>
+                <X className="size-3" />
+              </button>
+            )}
+
+            <span className="hidden sm:inline-block text-xs text-muted-foreground tabular-nums">
+              {filteredItems.length} kết quả · Mới nhất trước
+            </span>
           </div>
         </div>
 
-        {/* FILTERS TOOLBAR */}
-        <div className="flex flex-col lg:flex-row items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-          <div className="relative w-full flex-1">
-            <Search className="absolute left-3 top-2.5 size-4 text-slate-400" />
+        {/* 2. SEARCH & SHADCN SELECT FILTER BAR */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 px-4 sm:px-5 py-3 bg-muted/20 border-b border-border/70">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
-              placeholder="Tìm kiếm theo tiêu đề, địa chỉ, quận huyện..."
+              placeholder="Tìm theo tiêu đề, địa chỉ, quận huyện hoặc người đăng..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 bg-slate-50/50 border-slate-200/80 focus-visible:ring-blue-500/30 text-xs"
+              className="pl-9 h-9 bg-background border-border text-xs"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-            <select
-              value={filterDistrict}
-              onChange={(e) => setFilterDistrict(e.target.value)}
-              className="text-xs font-medium bg-white border border-slate-200 rounded-lg p-2 flex-1 sm:flex-initial focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-            >
-              <option value="all">Tất cả Quận/Huyện</option>
-              {uniqueDistricts.map((d) => (
-                <option key={d} value={d!}>{d}</option>
-              ))}
-            </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={filterDistrict} onValueChange={setFilterDistrict}>
+              <SelectTrigger className="h-9 w-full sm:w-[155px] bg-background border-border text-xs font-medium">
+                <SelectValue placeholder="Tất cả Quận/Huyện" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả Quận/Huyện</SelectItem>
+                {uniqueDistricts.map((d) => (
+                  <SelectItem key={d} value={d!}>
+                    {d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="text-xs font-medium bg-white border border-slate-200 rounded-lg p-2 flex-1 sm:flex-initial focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-            >
-              <option value="all">Tất cả Loại BĐS</option>
-              {uniqueTypes.map((t) => (
-                <option key={t} value={t!}>{t}</option>
-              ))}
-            </select>
+            <Select value={filterType} onValueChange={setFilterType}>
+              <SelectTrigger className="h-9 w-full sm:w-[145px] bg-background border-border text-xs font-medium">
+                <SelectValue placeholder="Tất cả Loại BĐS" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả Loại BĐS</SelectItem>
+                {uniqueTypes.map((t) => (
+                  <SelectItem key={t} value={t!}>
+                    {t}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="text-xs font-medium bg-white border border-slate-200 rounded-lg p-2 flex-1 sm:flex-initial focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-            >
-              <option value="all">Tất cả Trạng thái</option>
-              <option value="published">Đang công khai</option>
-              <option value="draft">Bản nháp</option>
-            </select>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="h-9 w-full sm:w-[145px] bg-background border-border text-xs font-medium">
+                <SelectValue placeholder="Tất cả Trạng thái" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả Trạng thái</SelectItem>
+                <SelectItem value="published">Đang công khai</SelectItem>
+                <SelectItem value="draft">Chờ duyệt</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <Button
-              type="button"
-              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 h-9 rounded-lg flex items-center gap-1.5 shadow-sm cursor-pointer"
-              onClick={() => {}}
-            >
-              <Filter className="size-3.5" /> Lọc tin
-            </Button>
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleResetFilters}
+                className="h-9 px-3 text-xs text-muted-foreground hover:text-foreground border-border bg-background cursor-pointer"
+              >
+                <RotateCcw className="size-3.5 mr-1.5" /> Đặt lại
+              </Button>
+            )}
           </div>
         </div>
 
-        {/* LIST CARD CONTAINER */}
-        <Card className="border-slate-100 overflow-hidden shadow-sm bg-white">
-          <div className="px-5 py-4 border-b border-slate-50 flex items-center justify-between bg-slate-50/20">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              Danh sách tin đăng ({filteredItems.length})
-            </h3>
-            <Badge className="bg-slate-100 text-slate-600 hover:bg-slate-100 border-none font-semibold text-xs">
-              Mới nhất xếp trước
-            </Badge>
+        {/* 3. TABLE COLUMN HEADER (Desktop) */}
+        {!loading && filteredItems.length > 0 && (
+          <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_160px_145px_112px] items-center gap-4 px-5 py-2.5 bg-muted/35 border-b border-border/60 text-xs font-medium text-muted-foreground">
+            <div>Tin đăng</div>
+            <div className="text-right">Giá &amp; Diện tích</div>
+            <div className="text-center">Trạng thái</div>
+            <div className="text-right">Thao tác</div>
           </div>
+        )}
 
-          {loading ? (
-            <div className="p-12 text-center text-slate-400 space-y-2">
-              <div className="animate-spin size-8 border-t-2 border-b-2 border-blue-600 rounded-full mx-auto"></div>
-              <p className="text-xs font-medium">Đang tải danh sách bất động sản...</p>
+        {/* 4. DATA ROWS */}
+        {loading ? (
+          <div className="p-12 text-center text-muted-foreground space-y-2">
+            <div className="animate-spin size-7 border-2 border-primary/20 border-t-primary rounded-full mx-auto" />
+            <p className="text-xs font-medium">Đang tải danh sách tin đăng...</p>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="p-14 text-center space-y-3">
+            <Building2 className="size-10 mx-auto text-muted-foreground/40 stroke-[1.5]" />
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground text-sm">Không tìm thấy tin đăng nào</p>
+              <p className="text-xs text-muted-foreground">
+                Thử điều chỉnh bộ lọc hiện tại hoặc tạo một tin đăng bất động sản mới.
+              </p>
             </div>
-          ) : filteredItems.length === 0 ? (
-            <div className="p-16 text-center text-slate-400 bg-slate-50/20 space-y-3">
-              <Building2 className="size-12 mx-auto text-slate-300 stroke-[1.5]" />
-              <div>
-                <p className="font-semibold text-slate-800 text-sm">Không tìm thấy tin đăng nào</p>
-                <p className="text-xs text-slate-400 mt-0.5">Vui lòng điều chỉnh lại bộ lọc hoặc tạo một tin đăng mới</p>
-              </div>
-              <Button
-                onClick={handleOpenCreateModal}
-                className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer"
-              >
-                <Plus className="size-3.5 mr-1" /> Soạn thảo tin đăng BĐS mới
-              </Button>
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {filteredItems.map((it) => {
-                const isRent = isItemRent(it);
-                const targetPath = isRent ? `/nha-dat-cho-thue/${it.slug}` : `/nha-dat-ban/${it.slug}`;
-                return (
-                  <div key={it.id} className="p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center hover:bg-slate-50/50 transition-colors group">
-                    {/* Thumbnail Image */}
-                    <div className="size-20 sm:size-24 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/60 relative group-hover:shadow-md transition-all">
+            <Button
+              onClick={handleOpenCreateModal}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium h-9 px-4 rounded-lg cursor-pointer"
+            >
+              <Plus className="size-3.5 mr-1.5" /> Đăng tin mới
+            </Button>
+          </div>
+        ) : (
+          <div className="divide-y divide-border/60">
+            {filteredItems.map((it) => {
+              const isRent = isItemRent(it);
+              const targetPath = isRent ? `/nha-dat-cho-thue/${it.slug}` : `/nha-dat-ban/${it.slug}`;
+              const author = it.created_by ? authorMap[it.created_by] : undefined;
+              return (
+                <div
+                  key={it.id}
+                  className="px-4 sm:px-5 py-3.5 flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_160px_145px_112px] items-start lg:items-center gap-3.5 lg:gap-4 hover:bg-muted/25 transition-colors group"
+                >
+                  {/* Column 1: Thumbnail + Title + Meta + Target URL */}
+                  <div className="flex items-start gap-3.5 min-w-0 w-full">
+                    <div className="size-16 sm:size-20 rounded-lg overflow-hidden bg-muted shrink-0 border border-border/60 relative">
                       {it.image_url ? (
                         <img
                           src={it.image_url}
                           alt={it.title}
-                          className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="size-full object-cover"
                         />
                       ) : (
-                        <div className="size-full flex items-center justify-center bg-slate-100 text-slate-400">
-                          <Building2 className="size-6" />
+                        <div className="size-full flex items-center justify-center text-muted-foreground/50">
+                          <Building2 className="size-5" />
                         </div>
                       )}
-                      {/* Distinct Listing Type Badge */}
-                      <span className={`absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm flex items-center gap-0.5 ${
-                        isRent ? "bg-indigo-600 text-white" : "bg-emerald-600 text-white"
-                      }`}>
-                        {isRent ? "Cho thuê" : "Bán"}
+                      <span
+                        className={`absolute top-1 left-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                          isRent
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-emerald-600 text-white"
+                        }`}
+                      >
+                        {isRent ? "Thuê" : "Bán"}
                       </span>
                     </div>
 
-                    {/* Middle Info */}
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${
-                          isRent
-                            ? "bg-indigo-50 text-indigo-700 border-indigo-200"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        }`}>
-                          {isRent ? "🔑 BĐS Cho thuê" : "🏷️ BĐS Bán"}
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
+                            isRent
+                              ? "bg-primary/5 text-primary border-primary/20"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                          }`}
+                        >
+                          {isRent ? "BĐS Cho thuê" : "BĐS Bán"}
                         </span>
-                        
+
                         <h4
                           onClick={() => handleOpenEditModal(it)}
-                          className="font-bold text-slate-900 text-sm hover:text-blue-600 transition-colors cursor-pointer line-clamp-1"
+                          className="font-semibold text-foreground text-sm hover:text-primary transition-colors cursor-pointer line-clamp-1"
                         >
                           {it.title}
                         </h4>
                       </div>
 
-                      {/* Key metrics: Price, Area, Location */}
-                      <div className="text-xs text-slate-500 font-medium flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <span className="text-orange-600 font-extrabold flex items-center gap-0.5 text-sm">
-                          <DollarSign className="size-3.5" />
-                          {it.price_label || "Thỏa thuận"}
-                        </span>
-                        <span className="text-slate-300">•</span>
-                        <span className="flex items-center gap-1 text-indigo-600 font-bold">
-                          <Maximize2 className="size-3" />
-                          {it.area ? `${it.area} m²` : "N/A"}
-                        </span>
+                      {/* Location & Specs row */}
+                      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
                         {it.district && (
-                          <>
-                            <span className="text-slate-300">•</span>
-                            <span className="flex items-center gap-0.5 text-slate-600">
-                              <MapPin className="size-3 text-slate-400" />
-                              Quận {it.district}
-                            </span>
-                          </>
+                          <span className="inline-flex items-center gap-1 text-foreground/80">
+                            <MapPin className="size-3.5 text-muted-foreground shrink-0" />
+                            Quận {it.district}
+                          </span>
                         )}
                         {it.address && (
                           <>
-                            <span className="text-slate-300">•</span>
-                            <span className="text-slate-500 truncate max-w-[200px]" title={it.address}>
+                            <span className="text-border">·</span>
+                            <span className="truncate max-w-[260px]" title={it.address}>
                               {it.address}
                             </span>
                           </>
                         )}
-                      </div>
-
-                      {/* Target Page Link & Badges */}
-                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
                         {it.property_type && (
-                          <Badge variant="outline" className="text-[10px] py-0 h-4 px-1.5 border-slate-200 bg-slate-50 text-slate-600">
-                            {it.property_type}
-                          </Badge>
+                          <>
+                            <span className="text-border">·</span>
+                            <span>{it.property_type}</span>
+                          </>
                         )}
                         {Number(it.bedrooms) > 0 && (
-                          <Badge variant="outline" className="text-[10px] py-0 h-4 px-1.5 border-slate-200 bg-slate-50 text-slate-600">
-                            {it.bedrooms} PN
-                          </Badge>
+                          <>
+                            <span className="text-border">·</span>
+                            <span className="tabular-nums">{it.bedrooms} PN</span>
+                          </>
                         )}
                         {Number(it.bathrooms) > 0 && (
-                          <Badge variant="outline" className="text-[10px] py-0 h-4 px-1.5 border-slate-200 bg-slate-50 text-slate-600">
-                            {it.bathrooms} WC
-                          </Badge>
+                          <>
+                            <span className="text-border">·</span>
+                            <span className="tabular-nums">{it.bathrooms} WC</span>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Author & Target Path row */}
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+                        {isAdmin && it.created_by && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFilterAuthor(it.created_by === filterAuthor ? "all" : it.created_by!)
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-primary/10 text-primary hover:bg-primary/15 transition-colors cursor-pointer"
+                            title={`Lọc tin của ${author?.name || author?.email || it.created_by}${author?.phone ? ` · ${author.phone}` : ""}`}
+                          >
+                            <User className="size-3" />
+                            <span>
+                              {author?.name ||
+                                author?.email ||
+                                `User #${it.created_by.slice(0, 6)}`}
+                            </span>
+                          </button>
                         )}
                         {it.slug && (
                           <a
                             href={targetPath}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[11px] text-blue-600 hover:underline font-mono flex items-center gap-0.5"
+                            className="text-xs text-primary/80 hover:text-primary hover:underline font-mono inline-flex items-center gap-1 max-w-full truncate"
                           >
-                            <span>Trang đích: {targetPath}</span>
-                            <Eye className="size-3 ml-0.5" />
+                            <span className="truncate">Trang đích: {targetPath}</span>
                           </a>
                         )}
                       </div>
                     </div>
-
-                    {/* Right Action buttons & status */}
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
-                      <Badge
-                        variant={it.published ? "default" : "secondary"}
-                        className={`cursor-pointer text-[10px] font-bold py-0.5 px-2.5 rounded-full border-none shadow-sm transition-all ${
-                          it.published
-                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                        }`}
-                        onClick={() => togglePublish(it)}
-                        title="Bấm để đổi trạng thái"
-                      >
-                        {it.published ? "Công khai" : "Bản nháp"}
-                      </Badge>
-
-                      <div className="flex items-center gap-1">
-                        <a
-                          href={targetPath}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="size-8 flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg cursor-pointer transition-colors"
-                          title="Xem trực tiếp trên website"
-                        >
-                          <Eye className="size-3.5" />
-                        </a>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleOpenEditModal(it)}
-                          className="size-8 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
-                          title="Chỉnh sửa tin đăng"
-                        >
-                          <Edit2 className="size-3.5" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => remove(it.id)}
-                          className="size-8 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
-                          title="Xóa tin đăng"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </div>
-                    </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
+
+                  {/* Column 2: Price & Area */}
+                  <div className="flex lg:flex-col items-baseline lg:items-end justify-start lg:justify-center gap-2 lg:gap-0.5 w-full lg:w-auto pl-[78px] sm:pl-[94px] lg:pl-0">
+                    <span className="text-sm font-semibold text-foreground tabular-nums">
+                      {it.price_label || "Thỏa thuận"}
+                    </span>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {it.area ? `${it.area} m²` : "—"}
+                    </span>
+                  </div>
+
+                  {/* Column 3: Status */}
+                  <div className="flex lg:justify-center w-full lg:w-auto pl-[78px] sm:pl-[94px] lg:pl-0">
+                    <button
+                      type="button"
+                      disabled={!isAdmin}
+                      onClick={() => isAdmin && togglePublish(it)}
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium py-1 px-2.5 rounded-full transition-colors ${
+                        isAdmin ? "cursor-pointer" : "cursor-default"
+                      } ${
+                        it.published
+                          ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100/80"
+                          : "bg-amber-50 text-amber-800 hover:bg-amber-100/80"
+                      }`}
+                      title={
+                        isAdmin
+                          ? it.published
+                            ? "Bấm để ẩn tin"
+                            : "Bấm để duyệt công khai tin này"
+                          : it.published
+                            ? "Tin đã được duyệt công khai"
+                            : "Đang chờ Quản trị viên phê duyệt"
+                      }
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${
+                          it.published ? "bg-emerald-600" : "bg-amber-500"
+                        }`}
+                      />
+                      <span>
+                        {it.published
+                          ? isAdmin
+                            ? "Công khai"
+                            : "Đã duyệt"
+                          : isAdmin
+                            ? "Chờ duyệt"
+                            : "Chờ duyệt"}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Column 4: Actions */}
+                  <div className="flex items-center justify-end gap-1 w-full lg:w-auto border-t lg:border-t-0 pt-2.5 lg:pt-0 border-border/50">
+                    <a
+                      href={targetPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-muted rounded-md transition-colors"
+                      title="Xem trực tiếp trên website"
+                    >
+                      <Eye className="size-4" />
+                    </a>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleOpenEditModal(it)}
+                      className="size-8 text-muted-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
+                      title="Chỉnh sửa tin đăng"
+                    >
+                      <Edit2 className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => remove(it.id)}
+                      className="size-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md cursor-pointer"
+                      title="Xóa tin đăng"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* WORDPRESS & REAL ESTATE STYLE EDITOR MODAL */}
