@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { SaveListingButton } from "@/components/listings/SaveListingButton";
 import { ViewingRequestForm } from "@/components/listings/ViewingRequestForm";
+import { ReportListingButton } from "@/components/listings/ReportListingButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   buildCanonicalLink,
@@ -459,6 +460,8 @@ function RentalDetailPage() {
                     Kiểm tra kỹ hợp đồng thuê nhà, các điều khoản tiền cọc, điện nước, phụ phí và bàn giao hiện trạng trước khi ký.
                   </p>
                 </div>
+
+                <ReportListingButton slug={property.slug} title={property.title} listingType="rent" />
               </div>
             </div>
 

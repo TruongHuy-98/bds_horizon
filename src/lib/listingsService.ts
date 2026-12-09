@@ -58,14 +58,16 @@ export function propertyRowToListingItem(p: any): ListingItem {
     brokerAvatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80",
     brokerPhone: "0905 123 456",
     createdAt: p.created_at ? new Date(p.created_at).toLocaleDateString("vi-VN") : "Mới đăng",
-    isVip: true,
+    isVip: Boolean(p.is_vip),
+    isVerified: Boolean(p.is_verified),
     isOwner: true,
+    expiresAt: p.expires_at ?? null,
   };
 }
 
 /**
  * ASYNCHRONOUS: Fetches properties directly from Supabase / PostgreSQL database
- * Falls back to local cache / sampleListings only if offline or database is unreachable
+ * Tự động lọc bỏ tin đã hết hạn (expires_at < now) và ưu tiên Tin VIP lên đầu.
  */
 export async function fetchPropertiesFromDb(listingTypeOverride?: "sale" | "rent"): Promise<ListingItem[]> {
   try {
@@ -83,11 +85,23 @@ export async function fetchPropertiesFromDb(listingTypeOverride?: "sale" | "rent
     if (error) throw error;
 
     if (data && data.length > 0) {
-      const items = data.map(propertyRowToListingItem);
-      // Cache in localStorage for instant offline access
+      const nowMs = Date.now();
+      const activeRows = (data as any[])
+        .filter((row) => {
+          if (!row.expires_at) return true;
+          const expMs = new Date(row.expires_at).getTime();
+          return Number.isNaN(expMs) || expMs >= nowMs;
+        })
+        .sort((a, b) => {
+          const vipDiff = Number(Boolean(b.is_vip)) - Number(Boolean(a.is_vip));
+          if (vipDiff !== 0) return vipDiff;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+      const items = activeRows.map(propertyRowToListingItem);
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem(`cached_properties_${listingTypeOverride || "all"}`, JSON.stringify(data));
+          localStorage.setItem(`cached_properties_${listingTypeOverride || "all"}`, JSON.stringify(activeRows));
         } catch {}
       }
       return items;

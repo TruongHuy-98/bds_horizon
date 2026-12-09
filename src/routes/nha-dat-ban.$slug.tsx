@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { SaveListingButton } from "@/components/listings/SaveListingButton";
 import { ViewingRequestForm } from "@/components/listings/ViewingRequestForm";
 import { LoanCalculator } from "@/components/listings/LoanCalculator";
+import { ReportListingButton } from "@/components/listings/ReportListingButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   buildCanonicalLink,
@@ -465,6 +466,8 @@ function PropertyDetailPage() {
                     Không nên đặt cọc tiền trước khi trực tiếp kiểm tra thực địa, giấy chứng nhận quyền sử dụng đất và hồ sơ pháp lý.
                   </p>
                 </div>
+
+                <ReportListingButton slug={property.slug} title={property.title} listingType="sale" />
               </div>
             </div>
 

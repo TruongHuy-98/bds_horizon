@@ -60,6 +60,11 @@ export function PropertyListingCard({ item, onSelect }: PropertyListingCardProps
               VIP
             </span>
           )}
+          {item.isVerified && (
+            <span className="bg-primary text-primary-foreground font-semibold text-[10px] px-2 py-0.5 rounded shadow-sm flex items-center gap-1">
+              <ShieldCheck className="h-3 w-3" /> Xác thực
+            </span>
+          )}
           {item.isHot && (
             <span className="bg-rose-500 text-white font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded shadow-sm">
               Hot

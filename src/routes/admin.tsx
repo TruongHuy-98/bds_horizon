@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import {
   Trash2,
   Inbox,
+  Flag,
   LogOut,
   Plus,
   Home,
@@ -90,6 +91,7 @@ import { UserEditModal } from "@/components/admin/UserEditModal";
 import { BrokerEditorModal } from "@/components/admin/BrokerEditorModal";
 import { VisitorLogsSection } from "@/components/admin/VisitorLogsSection";
 import { LeadsManager } from "@/components/admin/LeadsManager";
+import { ReportsManager } from "@/components/admin/ReportsManager";
 import {
   VisitorLog,
   getStoredVisitorLogs,
@@ -120,7 +122,7 @@ const slugify = (s: string) =>
   "-" +
   Math.random().toString(36).slice(2, 6);
 
-type SectionKey = "overview" | "properties" | "projects" | "news" | "users" | "broker-plans" | "exams" | "exam-results" | "leads";
+type SectionKey = "overview" | "properties" | "projects" | "news" | "users" | "broker-plans" | "exams" | "exam-results" | "leads" | "reports";
 export type PropertyRow = Database["public"]["Tables"]["properties"]["Row"];
 export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
 export type NewsPostRow = Database["public"]["Tables"]["news_posts"]["Row"];
@@ -607,6 +609,7 @@ const systemNavItems: { key: SectionKey; label: string; icon: any; category: str
   { key: "projects", label: "Dự án BĐS", icon: Landmark, category: "system" },
   { key: "news", label: "Tin tức & Sự kiện", icon: Newspaper, category: "system" },
   { key: "leads", label: "Khách quan tâm", icon: Inbox, category: "system" },
+  { key: "reports", label: "Báo cáo tin", icon: Flag, category: "system" },
 ];
 
 const accountNavItems: { key: SectionKey; label: string; icon: any; category: string }[] = [
@@ -920,6 +923,7 @@ function AdminPage() {
           {activeSection === "overview" && <Overview onGo={setSection} isMock={isMock} />}
           {activeSection === "properties" && <PropertiesManager isMock={isMock} />}
           {activeSection === "leads" && <LeadsManager />}
+          {activeSection === "reports" && <ReportsManager />}
           {activeSection === "projects" && <ProjectsManager isMock={isMock} />}
           {activeSection === "news" && <NewsManager isMock={isMock} />}
           {activeSection === "users" && <UsersManager isMock={isMock} />}
@@ -1722,20 +1726,85 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
     } else {
       try {
         const nextPublished = !it.published;
+        const rowAny = it as any;
+        const currentExpMs = rowAny.expires_at ? new Date(rowAny.expires_at).getTime() : 0;
+        const shouldSetExpiry = nextPublished && (!currentExpMs || currentExpMs < Date.now());
+        const updateData: Record<string, any> = {
+          published: nextPublished,
+          status: nextPublished ? "available" : "pending",
+        };
+        if (shouldSetExpiry) {
+          updateData.expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        }
         const { error } = await supabase
           .from("properties")
-          .update({
-            published: nextPublished,
-            status: nextPublished ? "available" : "pending",
-          })
+          .update(updateData as any)
           .eq("id", it.id);
         if (error) throw error;
-        toast.success(nextPublished ? "Đã duyệt công khai tin đăng!" : "Đã ẩn tin đăng (Chờ duyệt)");
+        toast.success(
+          nextPublished
+            ? "Đã duyệt công khai tin đăng (hạn hiển thị 30 ngày)!"
+            : "Đã ẩn tin đăng (Chờ duyệt)"
+        );
         load();
       } catch (err: any) {
         toast.error(`Lỗi: ${err.message}`);
       }
     }
+  };
+
+  const toggleVip = async (it: PropertyRow) => {
+    if (!isAdmin) return;
+    const nextVip = !Boolean((it as any).is_vip);
+    try {
+      const { error } = await (supabase as any)
+        .from("properties")
+        .update({ is_vip: nextVip })
+        .eq("id", it.id);
+      if (error) throw error;
+      toast.success(nextVip ? "Đã gắn nhãn Tin VIP (ưu tiên đầu trang)" : "Đã gỡ nhãn Tin VIP");
+      load();
+    } catch (err: any) {
+      toast.error(`Chưa cập nhật được VIP (kiểm tra đã chạy SQL Gói 3): ${err.message}`);
+    }
+  };
+
+  const toggleVerified = async (it: PropertyRow) => {
+    if (!isAdmin) return;
+    const nextVerified = !Boolean((it as any).is_verified);
+    try {
+      const { error } = await (supabase as any)
+        .from("properties")
+        .update({ is_verified: nextVerified })
+        .eq("id", it.id);
+      if (error) throw error;
+      toast.success(nextVerified ? "Đã gắn nhãn Tin xác thực" : "Đã gỡ nhãn Tin xác thực");
+      load();
+    } catch (err: any) {
+      toast.error(`Chưa cập nhật được Xác thực (kiểm tra đã chạy SQL Gói 3): ${err.message}`);
+    }
+  };
+
+  const renewListing = async (it: PropertyRow) => {
+    const newExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    try {
+      const { error } = await (supabase as any)
+        .from("properties")
+        .update({ expires_at: newExpiry })
+        .eq("id", it.id);
+      if (error) throw error;
+      toast.success("Đã gia hạn tin đăng thêm 30 ngày!");
+      load();
+    } catch (err: any) {
+      toast.error(`Không gia hạn được: ${err.message}`);
+    }
+  };
+
+  const getExpiryInfo = (expiresAt?: string | null) => {
+    if (!expiresAt) return null;
+    const diffDays = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000));
+    if (diffDays <= 0) return { daysLeft: 0, isExpired: true, label: "Hết hạn" };
+    return { daysLeft: diffDays, isExpired: false, label: `Còn ${diffDays} ngày` };
   };
   const isItemRent = (it: PropertyRow) =>
     (it.listing_type || "").toLowerCase().includes("thuê") || it.listing_type === "rent";
@@ -2114,8 +2183,66 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
                         )}
                       </div>
 
-                      {/* Author & Target Path row */}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+                      {/* Author, Governance (VIP / Verified / Expiry) & Target Path row */}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+                        {isAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => toggleVip(it)}
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                                (it as any).is_vip
+                                  ? "bg-amber-50 text-amber-800 border-amber-300"
+                                  : "bg-background text-muted-foreground border-border hover:text-foreground"
+                              }`}
+                              title="Bấm để bật/tắt ưu tiên Tin VIP"
+                            >
+                              <Star className={`size-3 ${(it as any).is_vip ? "fill-amber-500 text-amber-500" : ""}`} />
+                              <span>VIP</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleVerified(it)}
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                                (it as any).is_verified
+                                  ? "bg-primary/10 text-primary border-primary/30"
+                                  : "bg-background text-muted-foreground border-border hover:text-foreground"
+                              }`}
+                              title="Bấm để bật/tắt nhãn Tin xác thực"
+                            >
+                              <ShieldCheck className="size-3" />
+                              <span>Xác thực</span>
+                            </button>
+                          </>
+                        )}
+                        {(() => {
+                          const exp = getExpiryInfo((it as any).expires_at);
+                          if (!exp) return null;
+                          return (
+                            <span
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md tabular-nums ${
+                                exp.isExpired
+                                  ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                  : exp.daysLeft <= 5
+                                    ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                    : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              <Clock className="size-3" />
+                              <span>{exp.label}</span>
+                              {(exp.isExpired || exp.daysLeft <= 5) && isAdmin && (
+                                <button
+                                  type="button"
+                                  onClick={() => renewListing(it)}
+                                  className="ml-1 underline font-semibold hover:opacity-80 cursor-pointer"
+                                  title="Gia hạn thêm 30 ngày"
+                                >
+                                  +30 ngày
+                                </button>
+                              )}
+                            </span>
+                          );
+                        })()}
                         {isAdmin && it.created_by && (
                           <button
                             type="button"

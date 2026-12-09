@@ -24,8 +24,10 @@ export interface ListingItem {
   brokerPhone: string;
   createdAt: string;
   isVip?: boolean;
+  isVerified?: boolean;
   isHot?: boolean;
   isOwner?: boolean;
+  expiresAt?: string | null;
 }
 
 export const sampleListings: ListingItem[] = [
