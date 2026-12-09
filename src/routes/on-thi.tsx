@@ -23,6 +23,7 @@ import {
   FileText,
   Play,
   Layers,
+  ChevronLeft,
   ChevronRight,
   Search,
 } from "lucide-react";
@@ -30,6 +31,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { toast } from "sonner";
@@ -97,6 +105,25 @@ export default function OnThiPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCertFilter, setSelectedCertFilter] = useState("all");
   const [reviewFilter, setReviewFilter] = useState<"all" | "correct" | "incorrect">("all");
+  const [examDisplayMode, setExamDisplayMode] = useState<"single" | "all">("single");
+
+  const realStats = useMemo(() => {
+    const totalExams = exams.length;
+    const totalQuestions = exams.reduce(
+      (sum, e) => sum + (e.questions?.length || e.questionCount || 0),
+      0
+    );
+    const completed = resultsHistory.length;
+    const passed = resultsHistory.filter((h: any) => h.passed ?? h.status === "ĐẠT").length;
+    const avgPercent =
+      completed > 0
+        ? Math.round(
+            resultsHistory.reduce((s: number, h: any) => s + (Number(h.scorePercent) || 0), 0) /
+              completed
+          )
+        : null;
+    return { totalExams, totalQuestions, completed, passed, avgPercent };
+  }, [exams, resultsHistory]);
 
   // Load exams & results from localStorage or initial data
   useEffect(() => {
@@ -348,248 +375,255 @@ export default function OnThiPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+    <div className="min-h-screen bg-background flex flex-col font-sans">
       <Header />
 
       {/* ========================================================================= */}
       {/* 1. MÀN HÌNH 1: DANH SÁCH ĐỀ THI & LỊCH SỬ (list mode)                    */}
       {/* ========================================================================= */}
       {viewMode === "list" && (
-        <main className="container-page py-10 flex-1">
-          {/* Title Banner Section */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-200 pb-8 mb-10">
+        <main className="container-page py-8 sm:py-10 flex-1 space-y-10">
+          {/* Title Section — Clean flat header aligned with BDS Horizon brand */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5 border-b border-border/70 pb-7">
             <div className="space-y-2 max-w-2xl">
-              <div className="flex items-center gap-2">
-                <Badge className="bg-teal-500/10 text-teal-700 border border-teal-500/30 text-xs font-semibold px-2.5 py-0.5">
-                  Chứng chỉ Môi giới & Quản lý BĐS
-                </Badge>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B396E] tracking-tight">
-                Trung tâm Ôn thi & Thi thử Chứng chỉ BĐS
+              <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-semibold">
+                Chứng chỉ Môi giới &amp; Quản lý BĐS
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+                Trung tâm Ôn thi &amp; Thi thử Chứng chỉ BĐS
               </h1>
-              <p className="text-slate-600 text-sm md:text-base leading-relaxed">
-                Cổng thông tin luyện thi chuyên nghiệp cho môi giới và nhà đầu tư tại Đà Nẵng. Hệ thống
-                câu hỏi bám sát thực tế và quy định mới nhất.
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Luyện thi sát hạch chứng chỉ hành nghề môi giới bất động sản tại Đà Nẵng với bộ đề bám sát
+                Luật Kinh doanh BĐS và Luật Đất đai mới nhất.
               </p>
             </div>
-            <div className="bg-gradient-to-br from-red-50 to-amber-50 border border-red-200/80 rounded-2xl p-4 text-right shrink-0 shadow-sm">
-              <div className="text-[11px] font-bold text-red-500 uppercase tracking-widest flex items-center gap-1.5 justify-end">
-                <Clock className="size-3.5" /> Kỳ thi sát hạch tiếp theo
-              </div>
-              <div className="text-2xl font-black text-red-600 mt-1">14 Ngày Còn Lại</div>
-              <p className="text-[10px] text-slate-500 mt-0.5">Sở Xây dựng TP. Đà Nẵng</p>
-            </div>
+            <Button
+              onClick={() => {
+                if (exams.length > 0) handleStartExam(exams[0]);
+              }}
+              className="h-10 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs inline-flex items-center gap-2 shrink-0 cursor-pointer"
+            >
+              <Play className="size-3.5 fill-current" />
+              Thi thử ngay (Bộ đề #01)
+            </Button>
           </div>
 
-          {/* Top Dash Metrics Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-            <div className="bg-white border border-slate-200/70 p-5 rounded-2xl shadow-xs flex flex-col justify-between min-h-[140px]">
-              <div className="flex justify-between items-start">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  Lộ trình học tập
-                </span>
-                <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600">
-                  <BookOpen className="h-5 w-5" />
+          {/* Top Real Metrics Grid (4 equal-height flat cards) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl border border-border/80 bg-card p-5 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">Bài thi đã làm</span>
+                <div className="size-8 rounded-lg bg-muted/70 text-primary flex items-center justify-center">
+                  <BookOpen className="size-4" />
                 </div>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">68% Hoàn thành</div>
-                <div className="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
-                  <div className="bg-teal-600 h-full rounded-full" style={{ width: "68%" }} />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200/70 p-5 rounded-2xl shadow-xs flex flex-col justify-between min-h-[140px]">
-              <div className="flex justify-between items-start">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  Điểm trung bình
-                </span>
-                <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600">
-                  <Activity className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">8.4 / 10</div>
-                <span className="text-xs font-bold text-emerald-600 inline-block mt-2">
-                  +12% so với tuần trước
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200/70 p-5 rounded-2xl shadow-xs flex flex-col justify-between min-h-[140px]">
-              <div className="flex justify-between items-start">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  Câu hỏi đã ôn
-                </span>
-                <div className="p-2 bg-amber-50 rounded-xl text-amber-600">
-                  <FileQuestion className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">1,240 / 2,000</div>
-                <a
-                  href="#exam-list"
-                  className="text-xs font-bold text-teal-700 flex items-center gap-1 mt-2 hover:underline"
-                >
-                  Tiếp tục học <ArrowRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-[#0B396E] to-slate-900 text-white p-5 rounded-2xl shadow-md flex flex-col justify-between min-h-[160px] relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform duration-300">
-                <Clock className="h-24 w-24" />
               </div>
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-teal-300">
-                  Phòng luyện thi
-                </span>
-                <h3 className="text-lg font-bold mt-1">Thi thử mô phỏng</h3>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  Trải nghiệm áp lực phòng thi với bộ đề chuẩn từ Sở Xây dựng.
+                <div className="text-2xl font-bold text-foreground tabular-nums">
+                  {realStats.completed} bài
+                </div>
+                <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+                  {realStats.passed} bài đạt chuẩn sát hạch
                 </p>
               </div>
-              <div className="mt-4 relative z-10">
-                <Button
-                  onClick={() => {
-                    if (exams.length > 0) handleStartExam(exams[0]);
-                  }}
-                  className="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            </div>
+
+            <div className="rounded-xl border border-border/80 bg-card p-5 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">Điểm trung bình</span>
+                <div className="size-8 rounded-lg bg-muted/70 text-teal flex items-center justify-center">
+                  <Activity className="size-4" />
+                </div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-foreground tabular-nums">
+                  {realStats.avgPercent !== null ? `${realStats.avgPercent}%` : "Chưa có"}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {realStats.avgPercent !== null
+                    ? realStats.avgPercent >= 70
+                      ? "Đang đạt mức tốt"
+                      : "Cần ôn thêm để đạt ≥ 70%"
+                    : "Hoàn thành 1 đề để xem điểm"}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-border/80 bg-card p-5 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">Ngân hàng câu hỏi</span>
+                <div className="size-8 rounded-lg bg-muted/70 text-primary flex items-center justify-center">
+                  <FileQuestion className="size-4" />
+                </div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-foreground tabular-nums">
+                  {realStats.totalQuestions} câu
+                </div>
+                <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+                  Phân bổ trong {realStats.totalExams} bộ đề thi thử
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-primary/20 bg-[#0B192C] text-white p-5 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-teal-300">Phòng thi mô phỏng</span>
+                <Clock className="size-4 text-teal-300" />
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Tính giờ trực tiếp, chấm điểm tự động và giải thích từng câu sau khi nộp.
+                </p>
+                <a
+                  href="#exam-list"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-300 hover:text-teal-200 transition-colors"
                 >
-                  <Play className="h-3.5 w-3.5 fill-current" /> Bắt đầu ngay (Bộ đề #01)
-                </Button>
+                  Chọn bộ đề bên dưới <ArrowRight className="size-3.5" />
+                </a>
               </div>
             </div>
           </div>
 
           {/* ==================== DANH SÁCH BỘ ĐỀ THI THỬ ==================== */}
-          <section id="exam-list" className="mb-14 space-y-6">
+          <section id="exam-list" className="space-y-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                  <FileText className="size-5 text-teal-600" />
-                  Danh sách Bộ đề Thi thử Hiện có
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <FileText className="size-5 text-primary" />
+                  Danh sách bộ đề thi thử
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">Chọn bộ đề thi bên dưới để bắt đầu tính giờ và chấm điểm tự động</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Chọn bộ đề bên dưới để bắt đầu tính giờ và chấm điểm tự động
+                </p>
               </div>
 
-              {/* Filter pills & Search */}
+              {/* Search & shadcn Select Filter */}
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-60">
-                  <Search className="absolute left-3 top-2.5 size-3.5 text-slate-400" />
+                <div className="relative flex-1 sm:w-60">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                   <Input
                     placeholder="Tìm tên đề thi..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-8 h-8 text-xs bg-white border-slate-200"
+                    className="pl-9 h-9 text-xs bg-card border-border"
                   />
                 </div>
-                <select
-                  value={selectedCertFilter}
-                  onChange={(e) => setSelectedCertFilter(e.target.value)}
-                  className="h-8 text-xs bg-white border border-slate-200 rounded-lg px-2.5 font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-teal-500"
-                >
-                  <option value="all">Tất cả chứng chỉ</option>
-                  <option value="Môi giới BĐS">Môi giới BĐS</option>
-                  <option value="Định giá BĐS">Định giá BĐS</option>
-                  <option value="Quản lý Sàn BĐS">Quản lý Sàn BĐS</option>
-                </select>
+                <Select value={selectedCertFilter} onValueChange={setSelectedCertFilter}>
+                  <SelectTrigger className="h-9 w-full sm:w-[175px] bg-card border-border text-xs font-medium">
+                    <SelectValue placeholder="Tất cả chứng chỉ" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tất cả chứng chỉ</SelectItem>
+                    <SelectItem value="Môi giới BĐS">Môi giới BĐS</SelectItem>
+                    <SelectItem value="Định giá BĐS">Định giá BĐS</SelectItem>
+                    <SelectItem value="Quản lý Sàn BĐS">Quản lý Sàn BĐS</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
             {/* Exams Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredExams.length === 0 ? (
-                <div className="col-span-full p-12 text-center bg-white rounded-2xl border border-dashed border-slate-200 text-slate-400 space-y-2">
-                  <FileQuestion className="size-10 mx-auto text-slate-300" />
-                  <p className="font-semibold text-slate-600 text-sm">Không tìm thấy bộ đề thi nào phù hợp</p>
+                <div className="col-span-full p-12 text-center bg-card rounded-xl border border-dashed border-border text-muted-foreground space-y-2">
+                  <FileQuestion className="size-9 mx-auto text-muted-foreground/50" />
+                  <p className="font-semibold text-foreground text-sm">Không tìm thấy bộ đề thi nào phù hợp</p>
                 </div>
               ) : (
                 filteredExams.map((exam) => (
-                  <Card
+                  <div
                     key={exam.id}
-                    className="bg-white border-slate-200 hover:border-teal-500/50 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col justify-between group rounded-2xl"
+                    className="rounded-xl border border-border/80 bg-card hover:border-primary/40 transition-colors p-5 flex flex-col justify-between gap-4"
                   >
-                    <div className="p-5 space-y-3">
+                    <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200 font-semibold text-[10px]">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">
                           {exam.certificateType}
-                        </Badge>
-                        <Badge variant="outline" className="text-[10px] border-slate-200 text-slate-500">
+                        </span>
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {exam.questions?.length || exam.questionCount || 0} câu hỏi
-                        </Badge>
+                        </span>
                       </div>
 
-                      <h3 className="font-bold text-slate-900 text-base leading-snug group-hover:text-teal-700 transition-colors line-clamp-2">
+                      <h3 className="font-semibold text-foreground text-sm sm:text-base leading-snug line-clamp-2">
                         {exam.title}
                       </h3>
 
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500 font-medium">
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="size-3.5 text-slate-400" />
-                          <span>{exam.durationMinutes} Phút</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Award className="size-3.5 text-slate-400" />
-                          <span>Đạt từ {exam.passingScorePercent}%</span>
-                        </div>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="size-3.5" />
+                          {exam.durationMinutes} phút
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Award className="size-3.5" />
+                          Đạt từ {exam.passingScorePercent}%
+                        </span>
                       </div>
                     </div>
 
-                    <div className="p-4 bg-slate-50/60 border-t border-slate-100">
-                      <Button
-                        onClick={() => handleStartExam(exam)}
-                        className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs h-9 rounded-xl shadow-xs flex items-center justify-center gap-1.5"
-                      >
-                        <Play className="size-3.5 fill-current" />
-                        Bắt đầu làm bài
-                      </Button>
-                    </div>
-                  </Card>
+                    <Button
+                      onClick={() => handleStartExam(exam)}
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs h-9 rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Play className="size-3.5 fill-current" />
+                      Bắt đầu làm bài
+                    </Button>
+                  </div>
                 ))
               )}
             </div>
           </section>
 
           {/* Ngân hàng câu hỏi section */}
-          <section className="mb-14">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-slate-900">Chuyên mục Ngân hàng câu hỏi</h2>
-              <a href="#" className="text-xs font-bold text-teal-700 hover:underline">
-                Xem tất cả chuyên mục
-              </a>
+          <section className="space-y-5">
+            <div className="flex justify-between items-center gap-3">
+              <h2 className="text-lg font-bold text-foreground">Chuyên mục ngân hàng câu hỏi</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCertFilter("all");
+                  setSearchTerm("");
+                  const el = document.getElementById("exam-list");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                Xem toàn bộ bộ đề
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {categories.map((c) => (
                 <div
                   key={c.title}
-                  className="bg-white border border-slate-200/70 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-300 group"
+                  onClick={() => {
+                    const el = document.getElementById("exam-list");
+                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="bg-card border border-border/80 hover:border-primary/40 rounded-xl overflow-hidden transition-colors group cursor-pointer flex flex-col"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                     <img
                       src={c.img}
                       alt={c.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                    <span className="absolute top-3 left-3 bg-black/60 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm">
+                    <span className="absolute top-2.5 left-2.5 bg-black/65 text-white text-xs font-medium px-2.5 py-0.5 rounded-md backdrop-blur-xs">
                       {c.questions}
                     </span>
                   </div>
-                  <div className="p-4 flex flex-col justify-between h-[150px]">
-                    <div>
-                      <h3 className="font-bold text-slate-900 group-hover:text-teal-700 transition-colors line-clamp-1">
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-1">
+                      <h3 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-1">
                         {c.title}
                       </h3>
-                      <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                         {c.desc}
                       </p>
                     </div>
-                    <div className="flex justify-between items-center border-t border-slate-100 pt-3 mt-3">
-                      <span className="text-[11px] font-bold text-slate-500">{c.footer}</span>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-teal-700 group-hover:translate-x-1 transition-all" />
+                    <div className="flex justify-between items-center border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
+                      <span>{c.footer}</span>
+                      <ArrowRight className="size-3.5 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                     </div>
                   </div>
                 </div>
@@ -598,37 +632,41 @@ export default function OnThiPage() {
           </section>
 
           {/* Bottom split section: Lịch sử & Bảng xếp hạng */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Dynamic Lịch sử luyện tập gần đây */}
-            <div className="lg:col-span-2 bg-white border border-slate-200/70 rounded-2xl shadow-xs p-6">
-              <div className="flex justify-between items-center mb-6">
+            <div className="lg:col-span-2 bg-card border border-border/80 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-border/70 flex justify-between items-center gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Lịch sử luyện tập gần đây</h2>
-                  <p className="text-xs text-slate-400">Kết quả được tự động đồng bộ từ phòng thi</p>
+                  <h2 className="text-base font-semibold text-foreground">Lịch sử luyện tập gần đây</h2>
+                  <p className="text-xs text-muted-foreground">Kết quả lưu tự động sau khi bạn nộp bài</p>
                 </div>
-                <span className="text-xs text-slate-400 font-mono">{resultsHistory.length} bài thi</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{resultsHistory.length} bài thi</span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm border-collapse">
+                <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      <th className="pb-3 w-1/4">Thời gian</th>
-                      <th className="pb-3 w-2/5">Chủ đề / Đề thi</th>
-                      <th className="pb-3 w-1/5">Kết quả</th>
-                      <th className="pb-3 text-right">Hành động</th>
+                    <tr className="bg-muted/35 border-b border-border/60 text-xs font-medium text-muted-foreground">
+                      <th className="py-2.5 pl-5 w-1/4">Thời gian</th>
+                      <th className="py-2.5 w-2/5">Đề thi</th>
+                      <th className="py-2.5 w-1/5">Kết quả</th>
+                      <th className="py-2.5 pr-5 text-right">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border/60">
                     {resultsHistory.slice(0, 5).map((h: any, i) => {
                       const isPassed = h.passed ?? h.status === "ĐẠT";
                       const dateStr = h.submittedAt || h.completedAt || new Date().toISOString();
-                      const durationStr = h.timeSpentMinutes ? `${h.timeSpentMinutes} phút` : h.durationSeconds ? `${Math.floor(h.durationSeconds / 60)} phút` : "30 phút";
+                      const durationStr = h.timeSpentMinutes
+                        ? `${h.timeSpentMinutes} phút`
+                        : h.durationSeconds
+                          ? `${Math.floor(h.durationSeconds / 60)} phút`
+                          : "30 phút";
 
                       return (
-                        <tr key={h.id || i} className="hover:bg-slate-50/50 transition-colors">
-                          <td className="py-4">
-                            <div className="font-bold text-slate-900 text-xs">
+                        <tr key={h.id || i} className="hover:bg-muted/25 transition-colors">
+                          <td className="py-3.5 pl-5 tabular-nums">
+                            <div className="font-medium text-foreground">
                               {new Date(dateStr).toLocaleDateString("vi-VN", {
                                 hour: "2-digit",
                                 minute: "2-digit",
@@ -636,37 +674,35 @@ export default function OnThiPage() {
                                 month: "2-digit",
                               })}
                             </div>
-                            <div className="text-[11px] text-slate-400 mt-0.5">
-                              {durationStr}
-                            </div>
+                            <div className="text-muted-foreground mt-0.5">{durationStr}</div>
                           </td>
-                          <td className="py-4 font-bold text-slate-900 text-xs max-w-xs truncate">
+                          <td className="py-3.5 font-medium text-foreground max-w-xs truncate pr-3">
                             {h.examTitle}
                           </td>
-                          <td className="py-4">
+                          <td className="py-3.5">
                             <span
-                              className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                              className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full tabular-nums ${
                                 isPassed
-                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                  : "bg-red-50 text-red-700 border border-red-200"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-rose-50 text-rose-700"
                               }`}
                             >
                               {isPassed ? (
-                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <CheckCircle2 className="size-3.5" />
                               ) : (
-                                <XCircle className="h-3.5 w-3.5" />
+                                <XCircle className="size-3.5" />
                               )}
-                              {h.scorePercent}% ({isPassed ? "ĐẠT" : "TRƯỢT"})
+                              {h.scorePercent}% · {isPassed ? "Đạt" : "Chưa đạt"}
                             </span>
                           </td>
-                          <td className="py-4 text-right">
+                          <td className="py-3.5 pr-5 text-right">
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleReviewHistoryResult(h)}
-                              className="h-8 rounded-lg text-xs font-semibold border-teal-200 text-teal-700 hover:bg-teal-50"
+                              className="h-8 rounded-lg text-xs font-medium border-border cursor-pointer"
                             >
-                              Xem lại bài làm
+                              Xem lại
                             </Button>
                           </td>
                         </tr>
@@ -678,53 +714,48 @@ export default function OnThiPage() {
             </div>
 
             {/* Bảng xếp hạng */}
-            <div className="bg-white border border-slate-200/70 rounded-2xl shadow-xs flex flex-col justify-between overflow-hidden">
-              <div className="p-6">
-                <h2 className="text-lg font-bold text-slate-900 mb-6">Bảng xếp hạng Đà Nẵng</h2>
-                <div className="space-y-4">
-                  {leaderboard.map((u) => (
-                    <div
-                      key={u.name}
-                      className="flex items-center justify-between border-b border-slate-100 pb-4 last:border-0 last:pb-0"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="relative">
-                          <img
-                            src={u.avatar}
-                            alt={u.name}
-                            className="h-10 w-10 object-cover rounded-full border-2 border-white shadow-xs"
-                          />
-                          <span
-                            className={`absolute -top-1.5 -left-1.5 h-5 w-5 rounded-full text-[10px] font-black grid place-items-center border border-white text-white shadow-xs ${
-                              u.rank === 1
-                                ? "bg-amber-400"
-                                : u.rank === 2
-                                ? "bg-slate-400"
+            <div className="bg-card border border-border/80 rounded-xl overflow-hidden flex flex-col">
+              <div className="px-5 py-4 border-b border-border/70">
+                <h2 className="text-base font-semibold text-foreground">Bảng xếp hạng Đà Nẵng</h2>
+                <p className="text-xs text-muted-foreground">Học viên có điểm trung bình cao nhất</p>
+              </div>
+              <div className="divide-y divide-border/60 flex-1">
+                {leaderboard.map((u) => (
+                  <div
+                    key={u.name}
+                    className="px-5 py-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative shrink-0">
+                        <img
+                          src={u.avatar}
+                          alt={u.name}
+                          className="size-9 object-cover rounded-full border border-border"
+                        />
+                        <span
+                          className={`absolute -top-1 -left-1 size-5 rounded-full text-xs font-bold grid place-items-center border border-card text-white tabular-nums ${
+                            u.rank === 1
+                              ? "bg-amber-500"
+                              : u.rank === 2
+                                ? "bg-slate-500"
                                 : "bg-amber-700"
-                            }`}
-                          >
-                            {u.rank}
-                          </span>
-                        </div>
-                        <div>
-                          <div className="font-bold text-sm text-slate-900">{u.name}</div>
-                          <div className="text-[10px] font-semibold text-slate-400">{u.agency}</div>
-                        </div>
+                          }`}
+                        >
+                          {u.rank}
+                        </span>
                       </div>
-                      <div className="text-right">
-                        <div className="text-sm font-black text-slate-900">{u.score}</div>
-                        <div className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
-                          Avg Score
-                        </div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-foreground truncate">{u.name}</div>
+                        <div className="text-xs text-muted-foreground truncate">{u.agency}</div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-sm font-bold text-foreground tabular-nums">{u.score}</div>
+                      <div className="text-xs text-muted-foreground">Điểm TB</div>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              <button className="w-full py-4 text-xs font-bold text-teal-700 border-t border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                Xem toàn bộ bảng xếp hạng
-              </button>
             </div>
           </div>
         </main>
@@ -734,39 +765,64 @@ export default function OnThiPage() {
       {/* 2. MÀN HÌNH 2: PHÒNG THI MÔ PHỎNG (testing mode)                          */}
       {/* ========================================================================= */}
       {viewMode === "testing" && selectedExam && (
-        <div className="min-h-screen bg-slate-100 flex flex-col">
+        <div className="min-h-screen bg-background flex flex-col">
           {/* STICKY TOP BAR */}
-          <header className="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md px-4 sm:px-8 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-40 bg-[#0B192C] text-white border-b border-white/10 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <button
+                type="button"
                 onClick={() => setShowConfirmModal(true)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+                className="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                 title="Thoát bài thi"
               >
                 <ArrowLeft className="size-5" />
               </button>
-              <div>
-                <h3 className="font-bold text-sm sm:text-base text-white max-w-md truncate">
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm sm:text-base text-white max-w-md truncate">
                   {selectedExam.title}
                 </h3>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <Badge className="bg-teal-500/20 text-teal-300 border-none text-[10px]">
-                    {selectedExam.certificateType}
-                  </Badge>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    Đã trả lời: {Object.keys(userAnswers).length}/{selectedExam.questions.length} câu
+                <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-300">
+                  <span>{selectedExam.certificateType}</span>
+                  <span>·</span>
+                  <span className="tabular-nums">
+                    Đã trả lời {Object.keys(userAnswers).length}/{selectedExam.questions.length} câu
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Live Countdown Timer */}
-            <div className="flex items-center gap-4">
+            {/* Display Mode Toggle + Live Countdown Timer + Submit */}
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-white/10 border border-white/10 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setExamDisplayMode("single")}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    examDisplayMode === "single"
+                      ? "bg-white text-[#0B192C]"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Từng câu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExamDisplayMode("all")}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    examDisplayMode === "all"
+                      ? "bg-white text-[#0B192C]"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Tất cả
+                </button>
+              </div>
+
               <div
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono font-bold text-sm sm:text-base ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono font-semibold text-sm tabular-nums ${
                   timeRemaining < 300
-                    ? "bg-red-500/20 text-red-400 border-red-500/40 animate-pulse"
-                    : "bg-slate-800 text-teal-400 border-slate-700"
+                    ? "bg-rose-500/20 text-rose-300 border-rose-400/40 animate-pulse"
+                    : "bg-white/10 text-teal-300 border-white/15"
                 }`}
               >
                 <Clock className="size-4" />
@@ -775,67 +831,70 @@ export default function OnThiPage() {
 
               <Button
                 onClick={() => setShowConfirmModal(true)}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-md"
+                className="bg-teal hover:bg-teal/90 text-teal-foreground font-semibold text-xs h-9 px-4 rounded-lg cursor-pointer"
               >
-                Nộp bài thi
+                Nộp bài
               </Button>
             </div>
           </header>
 
           {/* MAIN TESTING WORKSPACE */}
           <main className="container-page py-6 flex-1 grid lg:grid-cols-12 gap-6 items-start">
-            
-            {/* LEFT COLUMN: QUESTION STREAM */}
-            <div className="lg:col-span-8 space-y-6">
-              {selectedExam.questions.map((q, idx) => {
+            {/* LEFT COLUMN: QUESTION STREAM (Single or All mode) */}
+            <div className="lg:col-span-8 space-y-5">
+              {(examDisplayMode === "single"
+                ? [selectedExam.questions[activeQIndex]].filter(Boolean)
+                : selectedExam.questions
+              ).map((q, loopIdx) => {
+                const idx = examDisplayMode === "single" ? activeQIndex : loopIdx;
                 const isCurrent = idx === activeQIndex;
                 const userAns = userAnswers[q.id];
 
                 return (
-                  <Card
+                  <div
                     id={`question-${q.id}`}
                     key={q.id || idx}
-                    className={`p-6 bg-white border-2 transition-all duration-200 shadow-sm rounded-2xl ${
-                      isCurrent ? "border-teal-500 ring-2 ring-teal-500/20" : "border-slate-200/80"
+                    className={`p-5 sm:p-6 bg-card border rounded-xl transition-colors ${
+                      isCurrent && examDisplayMode === "all"
+                        ? "border-primary ring-1 ring-primary/20"
+                        : "border-border/80"
                     }`}
                   >
                     {/* Header */}
-                    <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-border/60 mb-4 gap-2">
                       <div className="flex items-center gap-2">
-                        <Badge className="bg-slate-900 text-white font-bold text-xs py-0.5 px-2.5">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-primary text-primary-foreground font-semibold text-xs tabular-nums">
                           Câu {idx + 1} / {selectedExam.questions.length}
-                        </Badge>
+                        </span>
                         {q.type && (
-                          <Badge variant="outline" className="text-[10px] font-semibold border-slate-200">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-xs font-medium">
                             {q.type}
-                          </Badge>
+                          </span>
                         )}
                       </div>
                       {userAns && (
-                        <Badge className="bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-semibold">
-                          ✓ Đã chọn đáp án
-                        </Badge>
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                          <Check className="size-3.5" /> Đã chọn
+                        </span>
                       )}
                     </div>
 
                     {/* Scenario context if present */}
                     {q.context && (
-                      <div className="p-4 bg-purple-50/70 border border-purple-100 rounded-xl text-xs text-purple-950 space-y-1 mb-4">
-                        <strong className="block text-[11px] text-purple-800 uppercase tracking-wider font-bold">
-                          📖 Đoạn văn đọc hiểu tình huống:
+                      <div className="p-4 bg-muted/50 border border-border/80 rounded-lg text-xs text-foreground space-y-1 mb-4">
+                        <strong className="block text-xs text-primary font-semibold">
+                          Tình huống đọc hiểu
                         </strong>
-                        <p className="leading-relaxed italic">{q.context}</p>
+                        <p className="leading-relaxed text-muted-foreground">{q.context}</p>
                       </div>
                     )}
 
                     {/* Question Content */}
-                    <h4 className="font-bold text-slate-900 text-base leading-relaxed mb-4">
+                    <h4 className="font-semibold text-foreground text-base leading-relaxed mb-4">
                       {q.content}
                     </h4>
 
-                    {/* OPTIONS RENDERER */}
-
-                    {/* A. Trắc nghiệm (Radio options A, B, C, D) */}
+                    {/* A. Trắc nghiệm */}
                     {(!q.type || q.type === "Trắc nghiệm" || q.type === "Tình huống") && (
                       <div className="space-y-2.5">
                         {q.options.map((opt) => {
@@ -843,53 +902,57 @@ export default function OnThiPage() {
                           return (
                             <button
                               key={opt.key}
+                              type="button"
                               onClick={() => {
                                 handleSelectOption(q.id, opt.key);
                                 setActiveQIndex(idx);
                               }}
-                              className={`w-full p-3.5 rounded-xl border text-left text-xs font-medium transition-all flex items-center justify-between ${
+                              className={`w-full p-3.5 rounded-lg border text-left text-sm transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                                 isSelected
-                                  ? "bg-teal-50/80 border-teal-500 text-teal-950 ring-1 ring-teal-500/30 font-bold"
-                                  : "bg-slate-50/50 border-slate-200 text-slate-700 hover:bg-slate-100/70"
+                                  ? "bg-primary/5 border-primary text-foreground font-medium"
+                                  : "bg-background border-border/80 text-foreground/85 hover:bg-muted/40"
                               }`}
                             >
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
                                 <span
-                                  className={`size-6 rounded-lg text-xs font-bold flex items-center justify-center border ${
+                                  className={`size-7 rounded-md text-xs font-semibold flex items-center justify-center border shrink-0 ${
                                     isSelected
-                                      ? "bg-teal-600 text-white border-teal-600"
-                                      : "bg-white text-slate-600 border-slate-300"
+                                      ? "bg-primary text-primary-foreground border-primary"
+                                      : "bg-card text-muted-foreground border-border"
                                   }`}
                                 >
                                   {opt.key}
                                 </span>
-                                <span>{opt.text}</span>
+                                <span className="leading-snug">{opt.text}</span>
                               </div>
-                              {isSelected && <Check className="size-4 text-teal-600 shrink-0" />}
+                              {isSelected && <Check className="size-4 text-primary shrink-0" />}
                             </button>
                           );
                         })}
                       </div>
                     )}
 
-                    {/* B. Đúng / Sai (Sub-statements radio grid) */}
+                    {/* B. Đúng / Sai */}
                     {q.type === "Đúng/Sai" && q.subStatements && (
-                      <div className="space-y-3 pt-2">
+                      <div className="space-y-2.5 pt-1">
                         {q.subStatements.map((sub) => {
                           const currentVal = userAns && typeof userAns === "object" ? userAns[sub.key] : undefined;
                           return (
-                            <div key={sub.key} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-                              <span className="font-medium text-slate-800">
+                            <div
+                              key={sub.key}
+                              className="p-3 bg-muted/30 rounded-lg border border-border/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
+                            >
+                              <span className="font-medium text-foreground leading-relaxed">
                                 <strong>{sub.key})</strong> {sub.text}
                               </span>
                               <div className="flex items-center gap-2 shrink-0">
                                 <button
                                   type="button"
                                   onClick={() => handleSelectSubStatement(q.id, sub.key, "Đúng")}
-                                  className={`px-3 py-1.5 rounded-lg font-bold text-xs border transition-all ${
+                                  className={`px-3 py-1.5 rounded-md font-semibold text-xs border transition-colors cursor-pointer ${
                                     currentVal === "Đúng"
                                       ? "bg-emerald-600 text-white border-emerald-600"
-                                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                                      : "bg-card text-muted-foreground border-border hover:text-foreground"
                                   }`}
                                 >
                                   Đúng
@@ -897,10 +960,10 @@ export default function OnThiPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleSelectSubStatement(q.id, sub.key, "Sai")}
-                                  className={`px-3 py-1.5 rounded-lg font-bold text-xs border transition-all ${
+                                  className={`px-3 py-1.5 rounded-md font-semibold text-xs border transition-colors cursor-pointer ${
                                     currentVal === "Sai"
-                                      ? "bg-red-600 text-white border-red-600"
-                                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                                      ? "bg-rose-600 text-white border-rose-600"
+                                      : "bg-card text-muted-foreground border-border hover:text-foreground"
                                   }`}
                                 >
                                   Sai
@@ -912,33 +975,67 @@ export default function OnThiPage() {
                       </div>
                     )}
 
-                    {/* C. Tự luận (Textarea input) */}
+                    {/* C. Tự luận */}
                     {q.type === "Tự luận" && (
-                      <div className="space-y-2 pt-2">
+                      <div className="space-y-2 pt-1">
                         <textarea
                           placeholder="Nhập câu trả lời chi tiết của bạn vào đây..."
                           value={typeof userAns === "string" ? userAns : ""}
                           onChange={(e) => handleTextAnswer(q.id, e.target.value)}
-                          className="w-full p-3.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:ring-2 focus:ring-teal-500/30 min-h-[120px]"
+                          className="w-full p-3.5 border border-border rounded-lg text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[120px]"
                         />
                       </div>
                     )}
-                  </Card>
+
+                    {/* Prev / Next Navigation Bar (Single Mode) */}
+                    {examDisplayMode === "single" && (
+                      <div className="flex items-center justify-between pt-5 mt-5 border-t border-border/60">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={activeQIndex <= 0}
+                          onClick={() => setActiveQIndex((i) => Math.max(0, i - 1))}
+                          className="h-9 px-3.5 text-xs border-border cursor-pointer"
+                        >
+                          <ChevronLeft className="size-4 mr-1" /> Câu trước
+                        </Button>
+                        {activeQIndex < selectedExam.questions.length - 1 ? (
+                          <Button
+                            type="button"
+                            onClick={() =>
+                              setActiveQIndex((i) => Math.min(selectedExam.questions.length - 1, i + 1))
+                            }
+                            className="h-9 px-4 text-xs bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
+                          >
+                            Câu tiếp <ChevronRight className="size-4 ml-1" />
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            onClick={() => setShowConfirmModal(true)}
+                            className="h-9 px-4 text-xs bg-teal hover:bg-teal/90 text-teal-foreground font-semibold cursor-pointer"
+                          >
+                            <Check className="size-4 mr-1" /> Nộp bài thi
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
 
-            {/* RIGHT COLUMN: QUICK NAVIGATION DRAWER / SIDEBAR */}
+            {/* RIGHT COLUMN: QUICK NAVIGATION SIDEBAR */}
             <div className="lg:col-span-4 sticky top-20 space-y-4">
-              <Card className="p-5 bg-white border-slate-200 shadow-sm rounded-2xl space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                    <Layers className="size-4 text-teal-600" />
-                    Danh sách câu hỏi ({selectedExam.questions.length})
+              <div className="p-5 bg-card border border-border/80 rounded-xl space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                  <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <Layers className="size-4 text-primary" />
+                    Bảng câu hỏi ({selectedExam.questions.length})
                   </h4>
-                  <Badge variant="outline" className="text-[10px] font-bold border-teal-200 bg-teal-50 text-teal-700">
-                    {Object.keys(userAnswers).length}/{selectedExam.questions.length} đã chọn
-                  </Badge>
+                  <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-md tabular-nums">
+                    {Object.keys(userAnswers).length}/{selectedExam.questions.length}
+                  </span>
                 </div>
 
                 {/* Grid of question numbers */}
@@ -950,49 +1047,48 @@ export default function OnThiPage() {
                     return (
                       <button
                         key={q.id || idx}
+                        type="button"
                         onClick={() => {
                           setActiveQIndex(idx);
-                          const el = document.getElementById(`question-${q.id}`);
-                          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                          if (examDisplayMode === "all") {
+                            const el = document.getElementById(`question-${q.id}`);
+                            if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                          }
                         }}
-                        className={`size-10 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative ${
+                        className={`h-9 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center tabular-nums cursor-pointer ${
                           isCurrent
-                            ? "ring-2 ring-teal-500 ring-offset-2 bg-teal-600 text-white"
+                            ? "bg-primary text-primary-foreground ring-2 ring-primary/30"
                             : isAnswered
-                            ? "bg-emerald-500 text-white shadow-xs"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                              : "bg-muted text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {idx + 1}
-                        {isAnswered && !isCurrent && (
-                          <span className="absolute -top-1 -right-1 size-2.5 bg-emerald-300 rounded-full border border-white" />
-                        )}
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 space-y-2 text-[11px] text-slate-500">
-                  <div className="flex items-center gap-2">
-                    <span className="size-3 bg-emerald-500 rounded-md shrink-0" />
-                    <span>Đã trả lời</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="size-3 bg-slate-200 rounded-md shrink-0" />
-                    <span>Chưa trả lời</span>
-                  </div>
+                <div className="pt-2 border-t border-border/60 flex items-center gap-4 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-3 rounded bg-emerald-100 border border-emerald-300" />
+                    Đã làm
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-3 rounded bg-muted border border-border" />
+                    Chưa làm
+                  </span>
                 </div>
 
                 <Button
                   onClick={() => setShowConfirmModal(true)}
-                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold text-xs h-10 rounded-xl shadow-md mt-2"
+                  className="w-full bg-teal hover:bg-teal/90 text-teal-foreground font-semibold text-xs h-10 rounded-lg cursor-pointer"
                 >
                   <Check className="size-4 mr-1.5" />
                   Nộp bài thi ngay
                 </Button>
-              </Card>
+              </div>
             </div>
-
           </main>
 
           {/* MODAL CONFIRM NỘP BÀI SỚM */}
