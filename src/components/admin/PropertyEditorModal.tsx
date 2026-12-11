@@ -32,6 +32,7 @@ import SeoPreviewBlock from "./SeoPreviewBlock";
 import ImageUploader from "./ImageUploader";
 import PublishStatusCard from "./PublishStatusCard";
 import TagManagerCard from "./TagManagerCard";
+import { CoordinatePickerMap } from "./CoordinatePickerMap";
 import { PropertyRow } from "@/routes/admin";
 import { slugify } from "@/lib/utils";
 
@@ -61,6 +62,8 @@ export interface PropertyFormData {
   seoTitle: string;
   seoDescription: string;
   created_by?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface PropertyEditorModalProps {
@@ -146,6 +149,8 @@ export default function PropertyEditorModal({
     focusKeyword: "",
     seoTitle: "",
     seoDescription: "",
+    latitude: null,
+    longitude: null,
   });
 
   useEffect(() => {
@@ -193,6 +198,8 @@ export default function PropertyEditorModal({
         seoTitle: anyItem.seo_title || editingItem.title || "",
         seoDescription: anyItem.seo_description || anyItem.excerpt || "",
         created_by: editingItem.created_by,
+        latitude: typeof anyItem.latitude === "number" ? anyItem.latitude : null,
+        longitude: typeof anyItem.longitude === "number" ? anyItem.longitude : null,
       });
     } else {
       setForm({
@@ -219,6 +226,8 @@ export default function PropertyEditorModal({
         focusKeyword: "",
         seoTitle: "",
         seoDescription: "",
+        latitude: null,
+        longitude: null,
       });
     }
   }, [editingItem, open]);
@@ -486,6 +495,14 @@ export default function PropertyEditorModal({
                     />
                   </div>
                 </div>
+
+                {/* CHỌN TỌA ĐỘ TRÊN BẢN ĐỒ */}
+                <CoordinatePickerMap
+                  latitude={form.latitude ?? null}
+                  longitude={form.longitude ?? null}
+                  district={form.district}
+                  onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
+                />
 
                 {/* HÀNG 4: TÙY CHỌN NÂNG CAO (PHÒNG NGỦ, TOILET, HƯỚNG, PHÁP LÝ) */}
                 <div className="pt-2 border-t border-slate-100">

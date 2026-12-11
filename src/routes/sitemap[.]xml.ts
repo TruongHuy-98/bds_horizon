@@ -8,6 +8,7 @@ const STATIC_ROUTES: { path: string; changefreq: string; priority: string }[] = 
   { path: "/nha-dat-cho-thue", changefreq: "daily", priority: "0.9" },
   { path: "/du-an", changefreq: "weekly", priority: "0.9" },
   { path: "/check-quy-hoach", changefreq: "weekly", priority: "0.9" },
+  { path: "/ban-do", changefreq: "daily", priority: "0.9" },
   { path: "/tin-tuc", changefreq: "daily", priority: "0.8" },
   { path: "/phap-ly", changefreq: "weekly", priority: "0.8" },
   { path: "/moi-gioi", changefreq: "weekly", priority: "0.7" },

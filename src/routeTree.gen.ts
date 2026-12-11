@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BanDatRouteImport } from './routes/ban-dat'
+import { Route as BanDoRouteImport } from './routes/ban-do'
 import { Route as CheckQuyHoachRouteImport } from './routes/check-quy-hoach'
 import { Route as ChinhSachBaoMatRouteImport } from './routes/chinh-sach-bao-mat'
 import { Route as DieuKhoanSuDungRouteImport } from './routes/dieu-khoan-su-dung'
@@ -51,6 +52,11 @@ const AuthRoute = AuthRouteImport.update({
 const BanDatRoute = BanDatRouteImport.update({
   id: '/ban-dat',
   path: '/ban-dat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BanDoRoute = BanDoRouteImport.update({
+  id: '/ban-do',
+  path: '/ban-do',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckQuyHoachRoute = CheckQuyHoachRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/ban-dat': typeof BanDatRoute
+  '/ban-do': typeof BanDoRoute
   '/check-quy-hoach': typeof CheckQuyHoachRoute
   '/chinh-sach-bao-mat': typeof ChinhSachBaoMatRoute
   '/dieu-khoan-su-dung': typeof DieuKhoanSuDungRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/ban-dat': typeof BanDatRoute
+  '/ban-do': typeof BanDoRoute
   '/check-quy-hoach': typeof CheckQuyHoachRoute
   '/chinh-sach-bao-mat': typeof ChinhSachBaoMatRoute
   '/dieu-khoan-su-dung': typeof DieuKhoanSuDungRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/ban-dat': typeof BanDatRoute
+  '/ban-do': typeof BanDoRoute
   '/check-quy-hoach': typeof CheckQuyHoachRoute
   '/chinh-sach-bao-mat': typeof ChinhSachBaoMatRoute
   '/dieu-khoan-su-dung': typeof DieuKhoanSuDungRoute
@@ -232,6 +241,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/ban-dat'
+    | '/ban-do'
     | '/check-quy-hoach'
     | '/chinh-sach-bao-mat'
     | '/dieu-khoan-su-dung'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/ban-dat'
+    | '/ban-do'
     | '/check-quy-hoach'
     | '/chinh-sach-bao-mat'
     | '/dieu-khoan-su-dung'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/ban-dat'
+    | '/ban-do'
     | '/check-quy-hoach'
     | '/chinh-sach-bao-mat'
     | '/dieu-khoan-su-dung'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   BanDatRoute: typeof BanDatRoute
+  BanDoRoute: typeof BanDoRoute
   CheckQuyHoachRoute: typeof CheckQuyHoachRoute
   ChinhSachBaoMatRoute: typeof ChinhSachBaoMatRoute
   DieuKhoanSuDungRoute: typeof DieuKhoanSuDungRoute
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       path: '/ban-dat'
       fullPath: '/ban-dat'
       preLoaderRoute: typeof BanDatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ban-do': {
+      id: '/ban-do'
+      path: '/ban-do'
+      fullPath: '/ban-do'
+      preLoaderRoute: typeof BanDoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/check-quy-hoach': {
@@ -500,6 +520,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   BanDatRoute: BanDatRoute,
+  BanDoRoute: BanDoRoute,
   CheckQuyHoachRoute: CheckQuyHoachRoute,
   ChinhSachBaoMatRoute: ChinhSachBaoMatRoute,
   DieuKhoanSuDungRoute: DieuKhoanSuDungRoute,

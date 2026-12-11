@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Menu, X, User, ShieldCheck, Building2, Award, LogOut, Sparkles, PlusCircle, ChevronDown, Heart } from "lucide-react";
+import { Menu, X, User, ShieldCheck, Building2, Award, LogOut, Sparkles, PlusCircle, ChevronDown, Heart, Map as MapIcon, MapPin } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSavedListings } from "@/hooks/use-saved-listings";
 import { HeaderProfileDropdown } from "@/components/profile/HeaderProfileDropdown";
@@ -33,15 +33,33 @@ function Logo() {
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [planningMenuOpen, setPlanningMenuOpen] = useState(false);
   const { user, role, isGuest, profile, openProfileModal, logout } = useAuth();
   const { count: savedCount } = useSavedListings();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isPlanningGroupActive = pathname === "/check-quy-hoach" || pathname === "/ban-do";
+
+  const planningSubNav = [
+    {
+      label: "Tra cứu Quy hoạch",
+      desc: "Bản đồ quy hoạch Đà Nẵng 2030–2050 & tiện ích",
+      to: "/check-quy-hoach",
+      icon: MapIcon,
+    },
+    {
+      label: "Bản đồ Bất động sản",
+      desc: "Tìm nhà đất bán & cho thuê trực tiếp trên bản đồ",
+      to: "/ban-do",
+      icon: MapPin,
+    },
+  ];
 
   // Core primary routes always visible on desktop
   const mainNav = [
     { label: "Nhà đất bán", to: "/nha-dat-ban" },
     { label: "Nhà đất cho thuê", to: "/nha-dat-cho-thue" },
     { label: "Dự án", to: "/du-an" },
-    { label: "Check Quy Hoạch", to: "/check-quy-hoach" },
+    { label: "Check Quy Hoạch", to: "/check-quy-hoach", hasSubmenu: true },
     { label: "Tin tức", to: "/tin-tuc" },
   ];
 
@@ -63,19 +81,72 @@ export default function Header() {
           <Logo />
           <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5">
             {/* Primary links */}
-            {mainNav.map((n) => (
-              <Link
-                key={n.label}
-                to={n.to}
-                className="text-[13px] xl:text-sm font-medium text-foreground/80 hover:text-primary transition-colors whitespace-nowrap"
-                activeProps={{
-                  className: "text-[13px] xl:text-sm font-semibold text-primary border-b-2 border-primary pb-1",
-                }}
-                activeOptions={{ exact: true }}
-              >
-                {n.label}
-              </Link>
-            ))}
+            {mainNav.map((n) =>
+              n.hasSubmenu ? (
+                <div
+                  key={n.label}
+                  className="relative"
+                  onMouseEnter={() => setPlanningMenuOpen(true)}
+                  onMouseLeave={() => setPlanningMenuOpen(false)}
+                >
+                  <Link
+                    to={n.to}
+                    onClick={() => setPlanningMenuOpen(false)}
+                    className={`inline-flex items-center gap-1 py-2 text-[13px] xl:text-sm transition-colors whitespace-nowrap cursor-pointer outline-none ${
+                      isPlanningGroupActive
+                        ? "font-semibold text-primary border-b-2 border-primary"
+                        : "font-medium text-foreground/80 hover:text-primary"
+                    }`}
+                  >
+                    {n.label}
+                    <ChevronDown
+                      className={`size-3.5 transition-transform duration-150 ${
+                        planningMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </Link>
+
+                  {planningMenuOpen && (
+                    <div className="absolute left-0 top-full pt-1.5 z-50">
+                      <div className="w-72 p-1.5 rounded-lg bg-card border border-border shadow-lg animate-in fade-in-0 zoom-in-95 duration-150">
+                        {planningSubNav.map((sub) => (
+                          <Link
+                            key={sub.to}
+                            to={sub.to}
+                            onClick={() => setPlanningMenuOpen(false)}
+                            className={`flex items-start gap-2.5 w-full px-3 py-2.5 rounded-md cursor-pointer transition-colors hover:bg-accent ${
+                              pathname === sub.to ? "bg-primary/8 text-primary" : ""
+                            }`}
+                          >
+                            <sub.icon className="size-4 mt-0.5 shrink-0 text-primary" />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-foreground leading-tight">
+                                {sub.label}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                                {sub.desc}
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  key={n.label}
+                  to={n.to}
+                  className="text-[13px] xl:text-sm font-medium text-foreground/80 hover:text-primary transition-colors whitespace-nowrap"
+                  activeProps={{
+                    className: "text-[13px] xl:text-sm font-semibold text-primary border-b-2 border-primary pb-1",
+                  }}
+                  activeOptions={{ exact: true }}
+                >
+                  {n.label}
+                </Link>
+              )
+            )}
 
             {/* Direct links on wide screens (xl+) */}
             <div className="hidden xl:flex items-center gap-5">
@@ -256,7 +327,31 @@ export default function Header() {
             )}
 
             {fullNav.map((n) =>
-              n.to ? (
+              (n as any).hasSubmenu ? (
+                <div key={n.label} className="space-y-0.5 py-1">
+                  <div className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {n.label}
+                  </div>
+                  <div className="pl-3 space-y-0.5">
+                    {planningSubNav.map((sub) => (
+                      <Link
+                        key={sub.to}
+                        to={sub.to}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm font-medium text-foreground/80 hover:text-primary hover:bg-accent transition-colors"
+                        activeProps={{
+                          className:
+                            "flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm font-semibold text-primary bg-primary/5",
+                        }}
+                        activeOptions={{ exact: true }}
+                      >
+                        <sub.icon className="size-4 text-primary shrink-0" />
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : n.to ? (
                 <Link
                   key={n.label}
                   to={n.to}

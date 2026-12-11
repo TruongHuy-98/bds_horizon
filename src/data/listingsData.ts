@@ -28,6 +28,8 @@ export interface ListingItem {
   isHot?: boolean;
   isOwner?: boolean;
   expiresAt?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export const sampleListings: ListingItem[] = [

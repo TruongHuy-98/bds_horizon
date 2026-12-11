@@ -1637,6 +1637,8 @@ function PropertiesManager({ isMock }: { isMock: boolean }) {
       focus_keyword: formData.focusKeyword,
       seo_title: formData.seoTitle,
       seo_description: formData.seoDescription,
+      ...(typeof formData.latitude === "number" ? { latitude: formData.latitude } : { latitude: null }),
+      ...(typeof formData.longitude === "number" ? { longitude: formData.longitude } : { longitude: null }),
     };
 
     if (isMock) {

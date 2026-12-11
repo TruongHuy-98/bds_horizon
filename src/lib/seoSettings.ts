@@ -71,6 +71,17 @@ export const DEFAULT_SEO_SETTINGS: SiteSeoSetting[] = [
     noindex: false,
   },
   {
+    page_path: "/ban-do",
+    page_label: "Bản đồ Bất động sản",
+    meta_title: "Bản đồ Bất động sản Đà Nẵng — Tìm nhà đất trên bản đồ | BDS Horizon",
+    meta_description:
+      "Tìm kiếm nhà đất bán và cho thuê tại Đà Nẵng trực tiếp trên bản đồ. Xem ghim giá, vị trí thực tế, lớp quy hoạch và lọc nhanh theo quận, khoảng giá.",
+    focus_keyword: "bản đồ bất động sản đà nẵng",
+    og_image: null,
+    favicon_url: null,
+    noindex: false,
+  },
+  {
     page_path: "/tin-tuc",
     page_label: "Tin tức & Pháp lý",
     meta_title: "Tin tức Thị trường & Pháp lý Bất động sản Đà Nẵng — BDS Horizon",

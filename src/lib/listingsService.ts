@@ -62,6 +62,8 @@ export function propertyRowToListingItem(p: any): ListingItem {
     isVerified: Boolean(p.is_verified),
     isOwner: true,
     expiresAt: p.expires_at ?? null,
+    latitude: typeof p.latitude === "number" ? p.latitude : p.latitude ? Number(p.latitude) : null,
+    longitude: typeof p.longitude === "number" ? p.longitude : p.longitude ? Number(p.longitude) : null,
   };
 }
 
