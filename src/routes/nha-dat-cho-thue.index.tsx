@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { ContactConsentCheckbox } from "@/components/site/ContactConsentCheckbox";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 interface NhaDatChoThueSearch {
   keyword?: string;
@@ -69,16 +70,8 @@ export const Route = createFileRoute("/nha-dat-cho-thue/")({
     bedrooms: typeof search.bedrooms === "string" ? search.bedrooms : undefined,
   }),
   component: NhaDatChoThuePage,
-  head: () => ({
-    meta: [
-      { title: "Nhà đất cho thuê Đà Nẵng — Cho thuê căn hộ, mặt bằng, nhà riêng" },
-      {
-        name: "description",
-        content:
-          "Danh sách cho thuê nhà riêng, mặt bằng kinh doanh, căn hộ chung cư cao cấp tại Đà Nẵng giá tốt nhất.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/nha-dat-cho-thue") }),
+  head: ({ loaderData }) => buildPageHead("/nha-dat-cho-thue", loaderData?.seo),
 });
 
 function NhaDatChoThuePage() {

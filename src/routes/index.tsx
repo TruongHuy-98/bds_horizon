@@ -53,19 +53,12 @@ import proj3 from "@/assets/project-3.jpg";
 import proj4 from "@/assets/project-4.jpg";
 import proj5 from "@/assets/project-5.jpg";
 import proj6 from "@/assets/project-6.jpg";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
-  head: () => ({
-    meta: [
-      { title: "Da Nang Real Estate — Tìm tổ ấm mơ ước & Thẩm định pháp lý minh bạch Đà Nẵng" },
-      {
-        name: "description",
-        content:
-          "Cổng thông tin Bất động sản Đà Nẵng uy tín, tra cứu quy hoạch số 2030, rà soát pháp lý dự án, mua bán & cho thuê căn hộ, biệt thự, nhà phố chính chủ.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/") }),
+  head: ({ loaderData }) => buildPageHead("/", loaderData?.seo),
 });
 
 // Districts for the Bento Grid

@@ -23,6 +23,7 @@ import {
   buildOrganizationSchema,
   buildWebSiteSchema,
 } from "@/lib/seo";
+import { DEFAULT_SEO_MAP, fetchSeoForPage } from "@/lib/seoSettings";
 
 function NotFoundComponent() {
   return (
@@ -82,35 +83,46 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => {
-    const ogImg = toAbsoluteUrl(defaultOgImage);
+  loader: async () => {
+    const homeSeo = await fetchSeoForPage("/");
+    return { homeSeo };
+  },
+  head: ({ loaderData }) => {
+    const homeSeo = loaderData?.homeSeo ?? DEFAULT_SEO_MAP["/"];
+    const title = homeSeo.meta_title || DEFAULT_SEO_MAP["/"].meta_title;
+    const description = homeSeo.meta_description || DEFAULT_SEO_MAP["/"].meta_description;
+    const ogImg = toAbsoluteUrl(homeSeo.og_image || defaultOgImage);
+    const faviconHref = homeSeo.favicon_url?.trim() || "/favicon.svg";
     return {
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "BDS Horizon — Bất động sản & Quy hoạch Đà Nẵng" },
-        {
-          name: "description",
-          content:
-            "Nền tảng bất động sản hàng đầu Đà Nẵng. Mua bán, cho thuê nhà đất, tra cứu quy hoạch 2030–2050, pháp lý và luyện thi chứng chỉ môi giới BĐS.",
-        },
+        { title },
+        { name: "description", content: description },
         { name: "author", content: SITE_NAME },
         { property: "og:site_name", content: SITE_NAME },
         { property: "og:locale", content: "vi_VN" },
         { property: "og:url", content: SITE_URL },
-        { property: "og:title", content: "BDS Horizon — Bất động sản & Quy hoạch Đà Nẵng" },
-        {
-          property: "og:description",
-          content:
-            "Mua bán, cho thuê nhà đất Đà Nẵng minh bạch, tra cứu quy hoạch 2030–2050 và pháp lý BĐS.",
-        },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { property: "og:image", content: ogImg },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:site", content: "@BDSHorizon" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
         { name: "twitter:image", content: ogImg },
       ],
       links: [
+        {
+          rel: "icon",
+          href: faviconHref,
+          ...(faviconHref.endsWith(".svg") ? { type: "image/svg+xml" } : {}),
+        },
+        {
+          rel: "apple-touch-icon",
+          href: faviconHref,
+        },
         {
           rel: "stylesheet",
           href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",

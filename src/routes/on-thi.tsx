@@ -49,19 +49,12 @@ import feature1 from "@/assets/news-feature-1.jpg";
 
 import { INITIAL_MOCK_EXAMS, ExamSet, ExamQuestion } from "@/data/mockExamsData";
 import { INITIAL_MOCK_EXAM_RESULTS, ExamResult } from "@/data/mockExamResultsData";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/on-thi")({
   component: OnThiPage,
-  head: () => ({
-    meta: [
-      { title: "Trung tâm Ôn thi Chứng chỉ BĐS — Da Nang Real Estate" },
-      {
-        name: "description",
-        content:
-          "Cổng thông tin luyện thi chuyên nghiệp cho môi giới và nhà đầu tư tại Đà Nẵng. Hệ thống câu hỏi bám sát thực tế và quy hoạch mới nhất.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/on-thi") }),
+  head: ({ loaderData }) => buildPageHead("/on-thi", loaderData?.seo),
 });
 
 

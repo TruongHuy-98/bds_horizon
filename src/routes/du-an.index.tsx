@@ -43,24 +43,12 @@ import proj3 from "@/assets/project-3.jpg";
 import proj4 from "@/assets/project-4.jpg";
 import proj5 from "@/assets/project-5.jpg";
 import proj6 from "@/assets/project-6.jpg";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/du-an/")(({
   component: DuAnPage,
-  head: () => ({
-    meta: [
-      { title: "Dự án Bất động sản Đà Nẵng — Da Nang Real Estate" },
-      {
-        name: "description",
-        content:
-          "Khám phá các dự án căn hộ, biệt thự, khu đô thị và nghỉ dưỡng nổi bật tại Đà Nẵng — thông tin minh bạch, cập nhật tiến độ và pháp lý.",
-      },
-      { property: "og:title", content: "Dự án Bất động sản Đà Nẵng" },
-      {
-        property: "og:description",
-        content: "Tổng hợp các dự án nổi bật, cập nhật tiến độ và giá bán mới nhất.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/du-an") }),
+  head: ({ loaderData }) => buildPageHead("/du-an", loaderData?.seo),
 }));
 
 type Status = "Đang mở bán" | "Sắp mở bán" | "Đã bàn giao";

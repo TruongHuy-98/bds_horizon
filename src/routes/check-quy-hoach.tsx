@@ -32,19 +32,12 @@ import {
 } from "@/components/site/InteractivePlanningMap";
 import { PlanningMapModalViewer } from "@/components/site/PlanningMapModalViewer";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/check-quy-hoach")({
   component: CheckQuyHoachPage,
-  head: () => ({
-    meta: [
-      { title: "Tra cứu Quy hoạch Đà Nẵng 2030 — Da Nang Real Estate" },
-      {
-        name: "description",
-        content:
-          "Tra cứu quy hoạch sử dụng đất, phân khu chức năng và mật độ giao thông Đà Nẵng 2030 — dữ liệu cập nhật từ Sở Tài nguyên & Môi trường.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/check-quy-hoach") }),
+  head: ({ loaderData }) => buildPageHead("/check-quy-hoach", loaderData?.seo),
 });
 
 const legend = [

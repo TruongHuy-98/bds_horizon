@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserAccount | null>(null);
   const [loading, setLoading] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const loadedUserIdRef = useRef<string | null>(null);
 
   const isMock = false;
 
@@ -96,20 +97,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setRole("user");
         setProfile(INITIAL_MOCK_USERS[3]);
       } finally {
+        loadedUserIdRef.current = userId;
         setLoading(false);
       }
     };
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       setUser(s?.user ?? null);
       if (s?.user) {
+        const isSameUser = loadedUserIdRef.current === s.user.id;
+        // Supabase fires SIGNED_IN / TOKEN_REFRESHED when returning to a browser tab.
+        // Never toggle `loading = true` for the same already-loaded user or open modals/forms will unmount!
+        if (isSameUser) {
+          if (event === "USER_UPDATED") {
+            setTimeout(
+              () => fetchUserRoleAndProfile(s.user.id, s.user.email, s.user.user_metadata),
+              0
+            );
+          }
+          return;
+        }
         setLoading(true);
         setTimeout(
           () => fetchUserRoleAndProfile(s.user.id, s.user.email, s.user.user_metadata),
           0
         );
       } else {
+        loadedUserIdRef.current = null;
         setRole("guest");
         setProfile(null);
         setLoading(false);
@@ -126,6 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           data.session.user.user_metadata
         );
       } else {
+        loadedUserIdRef.current = null;
         setRole("guest");
         setProfile(null);
         setLoading(false);

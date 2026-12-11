@@ -31,19 +31,12 @@ import Footer from "@/components/site/Footer";
 import { ContactConsentCheckbox } from "@/components/site/ContactConsentCheckbox";
 import { COMPANY_INFO } from "@/lib/companyInfo";
 import { toast } from "sonner";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/lien-he")({
   component: LienHePage,
-  head: () => ({
-    meta: [
-      { title: "Liên hệ — BDS Horizon Da Nang Real Estate" },
-      {
-        name: "description",
-        content:
-          "Liên hệ BDS Horizon để được tư vấn bất động sản, ký gửi nhà đất, tra cứu quy hoạch và hợp tác dự án tại Đà Nẵng. Hỗ trợ 24/7.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/lien-he") }),
+  head: ({ loaderData }) => buildPageHead("/lien-he", loaderData?.seo),
 });
 
 type ContactType = "buy-rent" | "consign" | "planning" | "partner";

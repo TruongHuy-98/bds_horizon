@@ -39,24 +39,12 @@ import broker1 from "@/assets/broker-1.jpg";
 import broker2 from "@/assets/broker-2.jpg";
 import broker3 from "@/assets/broker-3.jpg";
 import broker4 from "@/assets/broker-4.jpg";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/moi-gioi/")(({
   component: BrokersPage,
-  head: () => ({
-    meta: [
-      { title: "Danh bạ Môi giới Bất động sản Đà Nẵng — Da Nang Real Estate" },
-      {
-        name: "description",
-        content:
-          "Kết nối với hơn 500+ chuyên gia môi giới bất động sản Đà Nẵng đã được thẩm định & xác minh danh tính — chuyên sâu khu vực ven biển, trung tâm và đô thị.",
-      },
-      { property: "og:title", content: "Danh bạ Môi giới Đà Nẵng" },
-      {
-        property: "og:description",
-        content: "Tìm chuyên gia môi giới bất động sản uy tín tại Đà Nẵng theo khu vực và chuyên môn.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/moi-gioi") }),
+  head: ({ loaderData }) => buildPageHead("/moi-gioi", loaderData?.seo),
 }));
 
 type BrokerDisplay = {

@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { ContactConsentCheckbox } from "@/components/site/ContactConsentCheckbox";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 interface NhaDatBanSearch {
   keyword?: string;
@@ -69,16 +70,8 @@ export const Route = createFileRoute("/nha-dat-ban/")({
     bedrooms: typeof search.bedrooms === "string" ? search.bedrooms : undefined,
   }),
   component: NhaDatBanPage,
-  head: () => ({
-    meta: [
-      { title: "Nhà đất bán Đà Nẵng — Mua bán đất nền, nhà phố, biệt thự uy tín" },
-      {
-        name: "description",
-        content:
-          "Danh sách mua bán nhà đất, đất nền thổ cư, biệt thự ven biển Đà Nẵng chính chủ, pháp lý minh bạch, cập nhật liên tục.",
-      },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/nha-dat-ban") }),
+  head: ({ loaderData }) => buildPageHead("/nha-dat-ban", loaderData?.seo),
 });
 
 function NhaDatBanPage() {

@@ -604,10 +604,11 @@ export default function ProjectEditorModal({
             <div className="lg:col-span-4 space-y-6">
               {/* PUBLISH STATUS */}
               <PublishStatusCard
-                status={form.publishStatus}
+                publishStatus={form.publishStatus}
                 scheduledAt={form.scheduledAt}
-                onChangeStatus={(status) => setForm({ ...form, publishStatus: status })}
+                onChangePublishStatus={(status) => setForm({ ...form, publishStatus: status })}
                 onChangeScheduledAt={(scheduledAt) => setForm({ ...form, scheduledAt })}
+                itemTypeLabel="dự án"
               />
 
               {/* TAGS */}

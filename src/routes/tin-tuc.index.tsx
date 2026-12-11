@@ -16,25 +16,12 @@ import Footer from "@/components/site/Footer";
 import { supabase } from "@/integrations/supabase/client";
 
 import heroImg from "@/assets/news-hero.jpg";
+import { buildPageHead, fetchSeoForPage } from "@/lib/seoSettings";
 
 export const Route = createFileRoute("/tin-tuc/")({
   component: NewsPage,
-  head: () => ({
-    meta: [
-      { title: "Tin tức Bất động sản Đà Nẵng — Da Nang Real Estate" },
-      {
-        name: "description",
-        content:
-          "Cập nhật tin tức thị trường, quy hoạch, hạ tầng, pháp lý và lời khuyên mua nhà tại Đà Nẵng. Tổng hợp báo cáo và phân tích chuyên sâu.",
-      },
-      { property: "og:title", content: "Tin tức Bất động sản Đà Nẵng" },
-      {
-        property: "og:description",
-        content: "Tin tức và phân tích thị trường BĐS Đà Nẵng cập nhật hằng tuần.",
-      },
-      { property: "og:image", content: heroImg },
-    ],
-  }),
+  loader: async () => ({ seo: await fetchSeoForPage("/tin-tuc") }),
+  head: ({ loaderData }) => buildPageHead("/tin-tuc", loaderData?.seo),
 });
 
 type Category =

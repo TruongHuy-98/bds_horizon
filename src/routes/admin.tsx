@@ -74,6 +74,7 @@ import {
   CreditCard,
   FolderOpen,
   RotateCcw,
+  Globe,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import ImageUploader from "@/components/admin/ImageUploader";
@@ -92,6 +93,7 @@ import { BrokerEditorModal } from "@/components/admin/BrokerEditorModal";
 import { VisitorLogsSection } from "@/components/admin/VisitorLogsSection";
 import { LeadsManager } from "@/components/admin/LeadsManager";
 import { ReportsManager } from "@/components/admin/ReportsManager";
+import { SeoSettingsManager } from "@/components/admin/SeoSettingsManager";
 import {
   VisitorLog,
   getStoredVisitorLogs,
@@ -122,7 +124,7 @@ const slugify = (s: string) =>
   "-" +
   Math.random().toString(36).slice(2, 6);
 
-type SectionKey = "overview" | "properties" | "projects" | "news" | "users" | "broker-plans" | "exams" | "exam-results" | "leads" | "reports";
+type SectionKey = "overview" | "properties" | "projects" | "news" | "users" | "broker-plans" | "exams" | "exam-results" | "leads" | "reports" | "seo";
 export type PropertyRow = Database["public"]["Tables"]["properties"]["Row"];
 export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
 export type NewsPostRow = Database["public"]["Tables"]["news_posts"]["Row"];
@@ -610,6 +612,7 @@ const systemNavItems: { key: SectionKey; label: string; icon: any; category: str
   { key: "news", label: "Tin tức & Sự kiện", icon: Newspaper, category: "system" },
   { key: "leads", label: "Khách quan tâm", icon: Inbox, category: "system" },
   { key: "reports", label: "Báo cáo tin", icon: Flag, category: "system" },
+  { key: "seo", label: "Cài đặt SEO", icon: Globe, category: "system" },
 ];
 
 const accountNavItems: { key: SectionKey; label: string; icon: any; category: string }[] = [
@@ -924,6 +927,7 @@ function AdminPage() {
           {activeSection === "properties" && <PropertiesManager isMock={isMock} />}
           {activeSection === "leads" && <LeadsManager />}
           {activeSection === "reports" && <ReportsManager />}
+          {activeSection === "seo" && <SeoSettingsManager />}
           {activeSection === "projects" && <ProjectsManager isMock={isMock} />}
           {activeSection === "news" && <NewsManager isMock={isMock} />}
           {activeSection === "users" && <UsersManager isMock={isMock} />}
