@@ -111,7 +111,7 @@ export default function ImageUploader({
           {label}
         </label>
         <span className="text-[10px] text-slate-400 font-medium block">
-          Chọn ảnh bất kỳ làm ảnh đại diện chính (WordPress Style)
+          Chọn ảnh bất kỳ làm ảnh đại diện chính
         </span>
       </div>
 

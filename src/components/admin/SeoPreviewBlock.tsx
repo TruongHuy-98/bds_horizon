@@ -138,53 +138,53 @@ export default function SeoPreviewBlock({
   const scorePercent = Math.round((passedCount / totalCount) * 100);
 
   return (
-    <Card className="p-6 border-slate-200/90 bg-white shadow-sm space-y-6 rounded-2xl">
+    <Card className="p-5 sm:p-6 border-slate-200/90 bg-white shadow-sm space-y-5 rounded-2xl">
       {/* CARD HEADER */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="size-9 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="size-9 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 shrink-0">
             <Sparkles className="size-5" />
           </div>
-          <div>
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              CẤU HÌNH SEO BÀI VIẾT (Yoast SEO Style)
+          <div className="min-w-0">
+            <h3 className="font-bold text-slate-900 text-sm">
+              Cấu hình SEO &amp; Xem trước Google
             </h3>
-            <p className="text-xs text-slate-500">Tối ưu thẻ meta và điểm xếp hạng hiển thị trên Google</p>
+            <p className="text-xs text-slate-500">
+              Tối ưu thẻ meta và điểm xếp hạng hiển thị trên kết quả tìm kiếm
+            </p>
           </div>
         </div>
 
         {/* SEO SCORE BADGE */}
-        <div className="flex items-center gap-2">
-          <Badge
-            className={`px-3 py-1 text-xs font-bold rounded-full border-none shadow-xs ${
-              scorePercent >= 80
-                ? "bg-emerald-100 text-emerald-700"
-                : scorePercent >= 50
-                ? "bg-amber-100 text-amber-700"
-                : "bg-red-100 text-red-700"
-            }`}
-          >
-            Điểm SEO: {scorePercent}/100 {scorePercent >= 80 ? "🔥 Tối Ưu" : scorePercent >= 50 ? "⚠️ Cần Cải Thiện" : "❌ Chưa Đạt"}
-          </Badge>
-        </div>
+        <Badge
+          className={`px-3 py-1 text-xs font-bold rounded-full border-none shadow-xs whitespace-nowrap shrink-0 ${
+            scorePercent >= 80
+              ? "bg-emerald-100 text-emerald-700"
+              : scorePercent >= 50
+              ? "bg-amber-100 text-amber-700"
+              : "bg-red-100 text-red-700"
+          }`}
+        >
+          Điểm SEO: {scorePercent}/100 {scorePercent >= 80 ? "Tối ưu" : scorePercent >= 50 ? "Cần cải thiện" : "Chưa đạt"}
+        </Badge>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: SEO INPUTS */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-6 space-y-4">
           
           {/* 1. Focus Keyword */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1">
-                Từ khóa chính (Focus Keyword) <span className="text-red-500">*</span>
+                Từ khóa chính <span className="text-red-500">*</span>
               </Label>
-              <span className="text-[11px] text-slate-400">Từ khóa trọng tâm bài báo hướng tới</span>
+              <span className="text-xs text-slate-400">Từ khóa trọng tâm hướng tới</span>
             </div>
             <div className="relative">
               <Search className="absolute left-3 top-2.5 size-4 text-slate-400" />
               <Input
-                placeholder="Ví dụ: thị trường bất động sản đà nẵng"
+                placeholder="Ví dụ: bán đất nền hòa xuân đà nẵng"
                 value={curFocusKeyword}
                 onChange={(e) => handleUpdateKeyword(e.target.value)}
                 className="pl-9 text-sm border-slate-200 focus-visible:ring-emerald-500/30"
@@ -194,11 +194,11 @@ export default function SeoPreviewBlock({
 
           {/* 2. Meta Title */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Thẻ Tiêu đề SEO (Meta Title)
               </Label>
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
                 {titleLength} / 60 ký tự
               </span>
             </div>
@@ -216,25 +216,25 @@ export default function SeoPreviewBlock({
                   style={{ width: `${Math.min(100, titleStat.percent)}%` }}
                 />
               </div>
-              <p className="text-[11px] text-slate-400 flex items-center justify-between">
+              <p className="text-xs text-slate-400 flex items-center justify-between">
                 <span>{titleStat.label}</span>
-                <span>Chuẩn: 50-60 ký tự</span>
+                <span>Chuẩn: 50–60 ký tự</span>
               </p>
             </div>
           </div>
 
           {/* 3. Meta Description */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Thẻ Mô tả SEO (Meta Description)
               </Label>
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
                 {descLength} / 160 ký tự
               </span>
             </div>
             <Textarea
-              placeholder="Nhập 2-3 câu mô tả cuốn hút để người dùng click khi tìm kiếm trên Google..."
+              placeholder="Nhập 2–3 câu mô tả ngắn gọn, hấp dẫn để tăng tỷ lệ click trên Google..."
               rows={3}
               value={curDesc}
               onChange={(e) => handleUpdateDesc(e.target.value)}
@@ -248,9 +248,9 @@ export default function SeoPreviewBlock({
                   style={{ width: `${Math.min(100, descStat.percent)}%` }}
                 />
               </div>
-              <p className="text-[11px] text-slate-400 flex items-center justify-between">
+              <p className="text-xs text-slate-400 flex items-center justify-between">
                 <span>{descStat.label}</span>
-                <span>Chuẩn: 120-160 ký tự</span>
+                <span>Chuẩn: 120–160 ký tự</span>
               </p>
             </div>
           </div>
@@ -258,58 +258,62 @@ export default function SeoPreviewBlock({
         </div>
 
         {/* RIGHT COLUMN: GOOGLE SNIPPET PREVIEW & CHECKLIST */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-6 space-y-4 min-w-0">
           
           {/* GOOGLE SNIPPET PREVIEW CONTAINER */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Globe className="size-3.5 text-blue-600" /> Google Search Snippet
+          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5 whitespace-nowrap">
+                <Globe className="size-3.5 text-[#004379]" /> Xem trước trên Google
               </span>
-              <div className="flex items-center bg-slate-200 p-0.5 rounded-lg text-[11px] font-semibold">
+              <div className="flex items-center bg-slate-200/80 p-0.5 rounded-lg text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setDeviceMode("desktop")}
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded-md transition-all ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                     deviceMode === "desktop" ? "bg-white text-slate-900 shadow-xs font-bold" : "text-slate-500"
                   }`}
                 >
-                  <Monitor className="size-3" /> Desktop
+                  <Monitor className="size-3.5" /> Desktop
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeviceMode("mobile")}
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded-md transition-all ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                     deviceMode === "mobile" ? "bg-white text-slate-900 shadow-xs font-bold" : "text-slate-500"
                   }`}
                 >
-                  <Smartphone className="size-3" /> Mobile
+                  <Smartphone className="size-3.5" /> Mobile
                 </button>
               </div>
             </div>
 
             {/* GOOGLE CARD DESKTOP / MOBILE MOCK */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-1">
+            <div
+              className={`bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-1.5 overflow-hidden ${
+                deviceMode === "mobile" ? "max-w-[360px]" : "w-full"
+              }`}
+            >
               {/* Site Header */}
-              <div className="flex items-center gap-2 text-xs text-[#202124] mb-1">
-                <div className="size-4 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[9px]">
-                  D
+              <div className="flex items-center gap-2.5 text-xs text-[#202124] min-w-0">
+                <div className="size-6 rounded-full bg-[#004379] text-white flex items-center justify-center font-bold text-[11px] shrink-0">
+                  H
                 </div>
-                <div className="flex flex-col leading-tight">
-                  <span className="font-medium text-[12px] text-[#202124]">Da Nang Real Estate</span>
-                  <span className="text-[11px] text-[#5f6368] truncate max-w-[280px]">
-                    https://bds-horizon.vercel.app › {baseUrlPrefix} › {displaySlug}
+                <div className="flex flex-col leading-tight min-w-0 flex-1">
+                  <span className="font-medium text-xs text-[#202124] truncate">BDS Horizon</span>
+                  <span className="text-xs text-[#5f6368] truncate block">
+                    https://bds-horizon.vercel.app › {baseUrlPrefix.replace(/^\/|\/$/g, "")} › {displaySlug}
                   </span>
                 </div>
               </div>
 
               {/* Title */}
-              <h4 className="text-[17px] text-[#1a0dab] font-normal hover:underline cursor-pointer leading-snug line-clamp-2">
+              <h4 className="text-base text-[#1a0dab] font-medium hover:underline cursor-pointer leading-snug line-clamp-2 break-words">
                 {displayTitle}
               </h4>
 
               {/* Snippet Description */}
-              <p className="text-[13px] text-[#4d5156] leading-normal line-clamp-3 pt-0.5">
+              <p className="text-xs text-[#4d5156] leading-relaxed line-clamp-3 break-words">
                 {displayDesc}
               </p>
             </div>
@@ -317,24 +321,24 @@ export default function SeoPreviewBlock({
 
           {/* SEO SCORE INDICATOR CHECKLIST */}
           <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center justify-between">
-              <span>ĐÁNH GIÁ TIÊU CHUẨN SEO</span>
-              <span className="text-emerald-600">{passedCount}/{totalCount} Đạt</span>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center justify-between gap-2">
+              <span>Đánh giá tiêu chuẩn SEO</span>
+              <span className="text-emerald-600 whitespace-nowrap">{passedCount}/{totalCount} Đạt</span>
             </h4>
             <div className="space-y-2 pt-1 text-xs">
               {checks.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between text-slate-600 font-medium">
-                  <span className="flex items-center gap-2">
+                <div key={idx} className="flex items-center justify-between gap-3 text-slate-600 font-medium">
+                  <span className="flex items-center gap-2 min-w-0">
                     {item.pass ? (
                       <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
                     ) : (
                       <XCircle className="size-4 text-red-400 shrink-0" />
                     )}
-                    {item.label}
+                    <span className="leading-snug">{item.label}</span>
                   </span>
                   <Badge
                     variant="outline"
-                    className={`text-[10px] py-0 px-1.5 font-bold ${
+                    className={`text-[11px] py-0.5 px-2 font-semibold whitespace-nowrap shrink-0 ${
                       item.pass
                         ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                         : "border-red-200 bg-red-50 text-red-600"

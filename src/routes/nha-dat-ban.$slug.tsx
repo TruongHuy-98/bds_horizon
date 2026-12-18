@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect } from "react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { sampleListings, ListingItem } from "@/data/listingsData";
-import { findListingBySlug, getLocalAndSampleListings } from "@/lib/listingsService";
+import { fetchPropertyBySlugFromDb, findListingBySlug, getLocalAndSampleListings } from "@/lib/listingsService";
 import {
   MapPin,
   Compass,
@@ -39,8 +39,13 @@ import {
 
 export const Route = createFileRoute("/nha-dat-ban/$slug")({
   component: PropertyDetailPage,
-  head: ({ params }) => {
-    const property = findListingBySlug(params.slug, "sale") || findListingBySlug(params.slug);
+  loader: async ({ params }) => {
+    const property = await fetchPropertyBySlugFromDb(params.slug, "sale");
+    return { property };
+  },
+  head: ({ params, loaderData }) => {
+    const property =
+      loaderData?.property || findListingBySlug(params.slug, "sale") || findListingBySlug(params.slug);
     const path = `/nha-dat-ban/${params.slug}`;
     const title = property
       ? `${property.title} | BDS Horizon`
@@ -65,16 +70,33 @@ export const Route = createFileRoute("/nha-dat-ban/$slug")({
 
 function PropertyDetailPage() {
   const { slug } = Route.useParams();
+  const loaderData = Route.useLoaderData();
 
-  // Find the property by slug from DB or sample listings
-  const [property, setProperty] = useState<ListingItem | null>(() =>
-    findListingBySlug(slug, "sale") || findListingBySlug(slug)
+  // Find the property by slug from Supabase (SSR loader) or local/sample fallback
+  const [property, setProperty] = useState<ListingItem | null>(
+    () => loaderData?.property || findListingBySlug(slug, "sale") || findListingBySlug(slug)
   );
+  const [loading, setLoading] = useState(!loaderData?.property);
 
   useEffect(() => {
-    const p = findListingBySlug(slug, "sale") || findListingBySlug(slug);
-    setProperty(p);
-  }, [slug]);
+    let active = true;
+    if (loaderData?.property && loaderData.property.slug === slug) {
+      setProperty(loaderData.property);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    fetchPropertyBySlugFromDb(slug, "sale")
+      .then((p) => {
+        if (active) setProperty(p);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, loaderData?.property]);
 
   // Similar properties in the same district or category
   const similarProperties = useMemo(() => {
@@ -92,6 +114,18 @@ function PropertyDetailPage() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showPhone, setShowPhone] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  if (loading && !property) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Header />
+        <main className="flex-1 flex items-center justify-center p-8 text-sm text-muted-foreground">
+          Đang tải chi tiết tin đăng...
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!property) {
     return (

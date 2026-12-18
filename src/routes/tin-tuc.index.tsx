@@ -43,7 +43,25 @@ const CATEGORIES: Category[] = [
   "Báo cáo thị trường",
 ];
 
+function formatTodayVi(date: Date): string {
+  const weekdays = [
+    "Chủ Nhật",
+    "Thứ Hai",
+    "Thứ Ba",
+    "Thứ Tư",
+    "Thứ Năm",
+    "Thứ Sáu",
+    "Thứ Bảy",
+  ];
+  const dayName = weekdays[date.getDay()];
+  const day = date.getDate();
+  const month = date.getMonth() + 1;
+  const year = date.getFullYear();
+  return `${dayName}, ${day} Tháng ${month}, ${year}`;
+}
+
 function CategoryTabs({ active, onChange }: { active: Category; onChange: (c: Category) => void }) {
+  const todayLabel = formatTodayVi(new Date());
   return (
     <div className="border-b border-border">
       <div className="container-page flex items-center justify-between gap-6 overflow-x-auto">
@@ -65,9 +83,9 @@ function CategoryTabs({ active, onChange }: { active: Category; onChange: (c: Ca
             );
           })}
         </nav>
-        <div className="hidden md:flex items-center gap-2 text-sm text-muted-foreground py-4">
+        <div className="hidden md:flex items-center gap-2 text-sm text-muted-foreground py-4 whitespace-nowrap">
           <CalendarDays className="size-4" />
-          <span>Thứ Ba, 22 Tháng 10, 2024</span>
+          <span suppressHydrationWarning>{todayLabel}</span>
         </div>
       </div>
     </div>

@@ -34,7 +34,7 @@ import PublishStatusCard from "./PublishStatusCard";
 import TagManagerCard from "./TagManagerCard";
 import { CoordinatePickerMap } from "./CoordinatePickerMap";
 import { PropertyRow } from "@/routes/admin";
-import { slugify } from "@/lib/utils";
+import { slugify, sanitizeSlugInput } from "@/lib/utils";
 
 export interface PropertyFormData {
   id?: string;
@@ -124,6 +124,7 @@ export default function PropertyEditorModal({
   isMock,
 }: PropertyEditorModalProps) {
   const [saving, setSaving] = useState(false);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
   const [form, setForm] = useState<PropertyFormData>({
     title: "",
@@ -154,6 +155,7 @@ export default function PropertyEditorModal({
   });
 
   useEffect(() => {
+    setSlugManuallyEdited(Boolean(editingItem));
     if (editingItem) {
       const isPub = editingItem.published ?? true;
       const anyItem = editingItem as any;
@@ -234,12 +236,15 @@ export default function PropertyEditorModal({
 
   // Handle Title change & Auto Slug
   const handleTitleChange = (val: string) => {
-    setForm((prev) => ({
-      ...prev,
-      title: val,
-      slug: prev.slug || slugify(val),
-      seoTitle: prev.seoTitle || val,
-    }));
+    setForm((prev) => {
+      const syncSeo = !prev.seoTitle || prev.seoTitle === prev.title;
+      return {
+        ...prev,
+        title: val,
+        slug: slugManuallyEdited ? prev.slug : slugify(val),
+        seoTitle: syncSeo ? val : prev.seoTitle,
+      };
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -259,7 +264,7 @@ export default function PropertyEditorModal({
       <DialogContent className="max-w-6xl w-[95vw] max-h-[92vh] flex flex-col p-0 gap-0 bg-slate-50 border-slate-200 overflow-hidden rounded-2xl shadow-2xl">
         {/* MODAL HEADER */}
         <div className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 pr-8">
             <Button
               variant="ghost"
               size="icon"
@@ -272,8 +277,8 @@ export default function PropertyEditorModal({
               <h2 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
                 <Building2 className="size-5 text-blue-600" />
                 {editingItem
-                  ? "Chỉnh sửa tin đăng BĐS (WordPress & Real Estate Style)"
-                  : "Soạn thảo tin đăng BĐS mới (WordPress & Real Estate Style)"}
+                  ? "Chỉnh sửa tin đăng BĐS"
+                  : "Soạn thảo tin đăng BĐS mới"}
               </h2>
               <p className="text-xs text-slate-500">
                 Đăng tải tin mua bán / cho thuê BĐS với đầy đủ thông số kỹ thuật, hình ảnh và tối ưu chuẩn SEO Google
@@ -281,7 +286,7 @@ export default function PropertyEditorModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 pr-8">
             <Button
               variant="outline"
               onClick={onClose}
@@ -344,7 +349,12 @@ export default function PropertyEditorModal({
                   <Input
                     placeholder="slug-tin-dang"
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
+                    onChange={(e) => {
+                      const cleaned = sanitizeSlugInput(e.target.value);
+                      setSlugManuallyEdited(cleaned.length > 0);
+                      setForm((prev) => ({ ...prev, slug: cleaned }));
+                    }}
+                    onBlur={() => setForm((prev) => ({ ...prev, slug: slugify(prev.slug) }))}
                     className="text-xs font-mono text-slate-600 bg-slate-50/50 border-slate-200"
                   />
                 </div>
@@ -501,6 +511,7 @@ export default function PropertyEditorModal({
                   latitude={form.latitude ?? null}
                   longitude={form.longitude ?? null}
                   district={form.district}
+                  address={form.address}
                   onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
                 />
 
@@ -587,20 +598,6 @@ export default function PropertyEditorModal({
                   placeholder="Mô tả kỹ thiết kế, view ngắm cảnh, tiện ích nội ngoại khu, nội thất bàn giao, chính sách thanh toán..."
                 />
               </div>
-
-              {/* 4. SEO CONFIGURATION & PREVIEW BLOCK */}
-              <SeoPreviewBlock
-                articleTitle={form.title}
-                articleSlug={form.slug}
-                articleContent={form.description}
-                focusKeyword={form.focusKeyword}
-                setFocusKeyword={(v) => setForm({ ...form, focusKeyword: v })}
-                seoTitle={form.seoTitle}
-                setSeoTitle={(v) => setForm({ ...form, seoTitle: v })}
-                seoDescription={form.seoDescription}
-                setSeoDescription={(v) => setForm({ ...form, seoDescription: v })}
-                baseUrlPrefix={form.listing_type === "Cho thuê" ? "nha-dat-cho-thue" : "nha-dat-ban"}
-              />
 
             </div>
 
@@ -714,6 +711,22 @@ export default function PropertyEditorModal({
                 />
               </div>
 
+            </div>
+
+            {/* FULL-WIDTH SEO CONFIGURATION SECTION */}
+            <div className="lg:col-span-12">
+              <SeoPreviewBlock
+                articleTitle={form.title}
+                articleSlug={form.slug}
+                articleContent={form.description}
+                focusKeyword={form.focusKeyword}
+                setFocusKeyword={(v) => setForm({ ...form, focusKeyword: v })}
+                seoTitle={form.seoTitle}
+                setSeoTitle={(v) => setForm({ ...form, seoTitle: v })}
+                seoDescription={form.seoDescription}
+                setSeoDescription={(v) => setForm({ ...form, seoDescription: v })}
+                baseUrlPrefix={form.listing_type === "Cho thuê" ? "nha-dat-cho-thue" : "nha-dat-ban"}
+              />
             </div>
 
           </form>

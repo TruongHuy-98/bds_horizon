@@ -73,15 +73,11 @@ export function propertyRowToListingItem(p: any): ListingItem {
  */
 export async function fetchPropertiesFromDb(listingTypeOverride?: "sale" | "rent"): Promise<ListingItem[]> {
   try {
-    let query = supabase
+    const query = supabase
       .from("properties")
       .select("*")
       .eq("published", true)
       .order("created_at", { ascending: false });
-
-    if (listingTypeOverride) {
-      query = query.eq("listing_type", listingTypeOverride);
-    }
 
     const { data, error } = await query;
     if (error) throw error;
@@ -90,6 +86,13 @@ export async function fetchPropertiesFromDb(listingTypeOverride?: "sale" | "rent
       const nowMs = Date.now();
       const activeRows = (data as any[])
         .filter((row) => {
+          if (listingTypeOverride) {
+            const rowIsRent =
+              String(row.listing_type || "").toLowerCase().includes("thuê") ||
+              String(row.listing_type || "").toLowerCase() === "rent";
+            if (listingTypeOverride === "rent" && !rowIsRent) return false;
+            if (listingTypeOverride === "sale" && rowIsRent) return false;
+          }
           if (!row.expires_at) return true;
           const expMs = new Date(row.expires_at).getTime();
           return Number.isNaN(expMs) || expMs >= nowMs;

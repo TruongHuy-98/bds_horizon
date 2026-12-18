@@ -31,7 +31,7 @@ import ImageUploader from "./ImageUploader";
 import PublishStatusCard from "./PublishStatusCard";
 import TagManagerCard from "./TagManagerCard";
 import { ProjectRow } from "@/routes/admin";
-import { slugify } from "@/lib/utils";
+import { slugify, sanitizeSlugInput } from "@/lib/utils";
 
 export interface ProjectFormData {
   id?: string;
@@ -124,6 +124,7 @@ export default function ProjectEditorModal({
   isMock,
 }: ProjectEditorModalProps) {
   const [saving, setSaving] = useState(false);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
   const [form, setForm] = useState<ProjectFormData>({
     name: "",
@@ -150,6 +151,7 @@ export default function ProjectEditorModal({
   });
 
   useEffect(() => {
+    setSlugManuallyEdited(Boolean(editingItem));
     if (editingItem) {
       const isPub = editingItem.published ?? true;
       const anyItem = editingItem as any;
@@ -240,12 +242,15 @@ export default function ProjectEditorModal({
 
   // Handle Project Name change & Auto Slug
   const handleNameChange = (val: string) => {
-    setForm((prev) => ({
-      ...prev,
-      name: val,
-      slug: prev.slug || slugify(val),
-      seoTitle: prev.seoTitle || val,
-    }));
+    setForm((prev) => {
+      const syncSeo = !prev.seoTitle || prev.seoTitle === prev.name;
+      return {
+        ...prev,
+        name: val,
+        slug: slugManuallyEdited ? prev.slug : slugify(val),
+        seoTitle: syncSeo ? val : prev.seoTitle,
+      };
+    });
   };
 
   const toggleCategory = (cat: string) => {
@@ -360,7 +365,12 @@ export default function ProjectEditorModal({
                   <Input
                     placeholder="slug-du-an"
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
+                    onChange={(e) => {
+                      const cleaned = sanitizeSlugInput(e.target.value);
+                      setSlugManuallyEdited(cleaned.length > 0);
+                      setForm((prev) => ({ ...prev, slug: cleaned }));
+                    }}
+                    onBlur={() => setForm((prev) => ({ ...prev, slug: slugify(prev.slug) }))}
                     className="text-xs font-mono text-slate-600 bg-slate-50/50 border-slate-200"
                   />
                 </div>
@@ -584,20 +594,6 @@ export default function ProjectEditorModal({
                   placeholder="Nhập bài viết giới thiệu dự án, quy hoạch, mặt bằng, tiện ích và chính sách thanh toán chi tiết..."
                 />
               </div>
-
-              {/* 4. SEO CONFIGURATION (YOAST STYLE) */}
-              <SeoPreviewBlock
-                title={form.seoTitle || form.name}
-                slug={form.slug}
-                description={form.seoDescription || form.excerpt}
-                focusKeyword={form.focusKeyword}
-                onChangeTitle={(v) => setForm({ ...form, seoTitle: v })}
-                onChangeSlug={(v) => setForm({ ...form, slug: slugify(v) })}
-                onChangeDescription={(v) => setForm({ ...form, seoDescription: v })}
-                onChangeFocusKeyword={(v) => setForm({ ...form, focusKeyword: v })}
-                contentHtml={form.description}
-                baseUrlPrefix="/du-an/"
-              />
             </div>
 
             {/* RIGHT SIDEBAR (4 COLS) */}
@@ -675,6 +671,22 @@ export default function ProjectEditorModal({
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* FULL-WIDTH SEO CONFIGURATION SECTION */}
+            <div className="lg:col-span-12">
+              <SeoPreviewBlock
+                title={form.seoTitle || form.name}
+                slug={form.slug}
+                description={form.seoDescription || form.excerpt}
+                focusKeyword={form.focusKeyword}
+                onChangeTitle={(v) => setForm({ ...form, seoTitle: v })}
+                onChangeSlug={(v) => setForm({ ...form, slug: slugify(v) })}
+                onChangeDescription={(v) => setForm({ ...form, seoDescription: v })}
+                onChangeFocusKeyword={(v) => setForm({ ...form, focusKeyword: v })}
+                contentHtml={form.description}
+                baseUrlPrefix="du-an"
+              />
             </div>
           </form>
         </div>

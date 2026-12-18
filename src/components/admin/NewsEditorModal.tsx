@@ -38,7 +38,7 @@ import ImageUploader from "./ImageUploader";
 import PublishStatusCard from "./PublishStatusCard";
 import TagManagerCard from "./TagManagerCard";
 import { NewsPostRow } from "@/routes/admin";
-import { slugify } from "@/lib/utils";
+import { slugify, sanitizeSlugInput } from "@/lib/utils";
 import { CategoryItem, fetchCategories, createCategory } from "@/lib/categories";
 import { toast } from "sonner";
 
@@ -88,6 +88,8 @@ export default function NewsEditorModal({
   const [newCatDesc, setNewCatDesc] = useState("");
   const [savingCat, setSavingCat] = useState(false);
 
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+
   const [form, setForm] = useState<NewsFormData>({
     title: "",
     slug: "",
@@ -119,6 +121,7 @@ export default function NewsEditorModal({
   }, [open, isMock]);
 
   useEffect(() => {
+    setSlugManuallyEdited(Boolean(editingItem));
     if (editingItem) {
       const isPub = editingItem.published ?? true;
       const isSched = !isPub && editingItem.published_at && new Date(editingItem.published_at) > new Date();
@@ -229,12 +232,15 @@ export default function NewsEditorModal({
 
   // Handle Title change & Auto Slug
   const handleTitleChange = (val: string) => {
-    setForm((prev) => ({
-      ...prev,
-      title: val,
-      slug: prev.slug || slugify(val),
-      seoTitle: prev.seoTitle || val,
-    }));
+    setForm((prev) => {
+      const syncSeo = !prev.seoTitle || prev.seoTitle === prev.title;
+      return {
+        ...prev,
+        title: val,
+        slug: slugManuallyEdited ? prev.slug : slugify(val),
+        seoTitle: syncSeo ? val : prev.seoTitle,
+      };
+    });
   };
 
   // Tag Management
@@ -279,7 +285,7 @@ export default function NewsEditorModal({
             <div>
               <h2 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
                 <FileText className="size-5 text-blue-600" />
-                {editingItem ? "Chỉnh sửa bài viết Tin tức" : "Soạn thảo bài viết mới (WordPress Style)"}
+                {editingItem ? "Chỉnh sửa bài viết Tin tức" : "Soạn thảo bài viết mới"}
               </h2>
               <p className="text-xs text-slate-500">
                 Soạn thảo rich text, tối ưu thẻ SEO Google & quản lý xuất bản chuyên nghiệp
@@ -348,7 +354,12 @@ export default function NewsEditorModal({
                   <Input
                     placeholder="slug-bai-viet"
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
+                    onChange={(e) => {
+                      const cleaned = sanitizeSlugInput(e.target.value);
+                      setSlugManuallyEdited(cleaned.length > 0);
+                      setForm((prev) => ({ ...prev, slug: cleaned }));
+                    }}
+                    onBlur={() => setForm((prev) => ({ ...prev, slug: slugify(prev.slug) }))}
                     className="text-xs font-mono text-slate-600 bg-slate-50/50 border-slate-200"
                   />
                 </div>
@@ -381,19 +392,6 @@ export default function NewsEditorModal({
                   placeholder="Soạn thảo văn bản, chèn ảnh, video, bảng biểu tại đây..."
                 />
               </div>
-
-              {/* 3. SEO CONFIGURATION & PREVIEW BLOCK */}
-              <SeoPreviewBlock
-                articleTitle={form.title}
-                articleSlug={form.slug}
-                articleContent={form.content}
-                focusKeyword={form.focusKeyword}
-                setFocusKeyword={(v) => setForm({ ...form, focusKeyword: v })}
-                seoTitle={form.seoTitle}
-                setSeoTitle={(v) => setForm({ ...form, seoTitle: v })}
-                seoDescription={form.seoDescription}
-                setSeoDescription={(v) => setForm({ ...form, seoDescription: v })}
-              />
 
             </div>
 
@@ -608,6 +606,21 @@ export default function NewsEditorModal({
                 />
               </div>
 
+            </div>
+
+            {/* FULL-WIDTH SEO CONFIGURATION SECTION */}
+            <div className="lg:col-span-12">
+              <SeoPreviewBlock
+                articleTitle={form.title}
+                articleSlug={form.slug}
+                articleContent={form.content}
+                focusKeyword={form.focusKeyword}
+                setFocusKeyword={(v) => setForm({ ...form, focusKeyword: v })}
+                seoTitle={form.seoTitle}
+                setSeoTitle={(v) => setForm({ ...form, seoTitle: v })}
+                seoDescription={form.seoDescription}
+                setSeoDescription={(v) => setForm({ ...form, seoDescription: v })}
+              />
             </div>
 
           </form>

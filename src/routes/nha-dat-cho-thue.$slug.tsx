@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect } from "react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { sampleListings, ListingItem } from "@/data/listingsData";
-import { findListingBySlug, getLocalAndSampleListings } from "@/lib/listingsService";
+import { fetchPropertyBySlugFromDb, findListingBySlug, getLocalAndSampleListings } from "@/lib/listingsService";
 import {
   MapPin,
   ShieldCheck,
@@ -36,8 +36,13 @@ import {
 
 export const Route = createFileRoute("/nha-dat-cho-thue/$slug")({
   component: RentalDetailPage,
-  head: ({ params }) => {
-    const property = findListingBySlug(params.slug, "rent") || findListingBySlug(params.slug);
+  loader: async ({ params }) => {
+    const property = await fetchPropertyBySlugFromDb(params.slug, "rent");
+    return { property };
+  },
+  head: ({ params, loaderData }) => {
+    const property =
+      loaderData?.property || findListingBySlug(params.slug, "rent") || findListingBySlug(params.slug);
     const path = `/nha-dat-cho-thue/${params.slug}`;
     const title = property
       ? `${property.title} | Cho thuê BĐS BDS Horizon`
@@ -62,16 +67,33 @@ export const Route = createFileRoute("/nha-dat-cho-thue/$slug")({
 
 function RentalDetailPage() {
   const { slug } = Route.useParams();
+  const loaderData = Route.useLoaderData();
 
-  // Find the rental property by slug from DB or sample listings
-  const [property, setProperty] = useState<ListingItem | null>(() =>
-    findListingBySlug(slug, "rent") || findListingBySlug(slug)
+  // Find the rental property by slug from Supabase (SSR loader) or local/sample fallback
+  const [property, setProperty] = useState<ListingItem | null>(
+    () => loaderData?.property || findListingBySlug(slug, "rent") || findListingBySlug(slug)
   );
+  const [loading, setLoading] = useState(!loaderData?.property);
 
   useEffect(() => {
-    const p = findListingBySlug(slug, "rent") || findListingBySlug(slug);
-    setProperty(p);
-  }, [slug]);
+    let active = true;
+    if (loaderData?.property && loaderData.property.slug === slug) {
+      setProperty(loaderData.property);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    fetchPropertyBySlugFromDb(slug, "rent")
+      .then((p) => {
+        if (active) setProperty(p);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, loaderData?.property]);
 
   // Similar properties for rent
   const similarProperties = useMemo(() => {
@@ -89,6 +111,18 @@ function RentalDetailPage() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showPhone, setShowPhone] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  if (loading && !property) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Header />
+        <main className="flex-1 flex items-center justify-center p-8 text-sm text-muted-foreground">
+          Đang tải chi tiết tin cho thuê...
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!property) {
     return (
