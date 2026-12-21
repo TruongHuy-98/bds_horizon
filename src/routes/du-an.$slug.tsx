@@ -164,6 +164,32 @@ function ProjectDetailPage() {
     loadProject();
   }, [slug]);
 
+  const sections = [
+    { id: "gallery", label: "Tổng quan" },
+    { id: "map", label: "Vị trí & Quy hoạch" },
+    { id: "amenities", label: "Tiện ích" },
+    { id: "floorplan", label: "Mặt bằng" },
+    { id: "pricing", label: "Bảng giá" },
+    { id: "progress", label: "Tiến độ" },
+    { id: "broker", label: "Môi giới" },
+  ];
+
+  useEffect(() => {
+    if (!project) return;
+    const handleScrollEvent = () => {
+      const scrollPos = window.scrollY + 120;
+      for (const section of sections) {
+        const el = document.getElementById(section.id);
+        if (el && el.offsetTop <= scrollPos && el.offsetTop + el.offsetHeight > scrollPos) {
+          setActiveSection(section.id);
+          break;
+        }
+      }
+    };
+    window.addEventListener("scroll", handleScrollEvent);
+    return () => window.removeEventListener("scroll", handleScrollEvent);
+  }, [project]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
@@ -211,31 +237,6 @@ function ProjectDetailPage() {
 
   const mainImage = activeImage || projectImages[0] || hero;
 
-  const sections = [
-    { id: "gallery", label: "Overview" },
-    { id: "map", label: "Vị trí & Quy hoạch" },
-    { id: "amenities", label: "Tiện ích" },
-    { id: "floorplan", label: "Mặt bằng" },
-    { id: "pricing", label: "Bảng giá" },
-    { id: "progress", label: "Tiến độ" },
-    { id: "broker", label: "Môi giới" },
-  ];
-
-  useEffect(() => {
-    const handleScrollEvent = () => {
-      const scrollPos = window.scrollY + 120;
-      for (const section of sections) {
-        const el = document.getElementById(section.id);
-        if (el && el.offsetTop <= scrollPos && el.offsetTop + el.offsetHeight > scrollPos) {
-          setActiveSection(section.id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScrollEvent);
-    return () => window.removeEventListener("scroll", handleScrollEvent);
-  }, [project]);
-
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -274,7 +275,7 @@ function ProjectDetailPage() {
         <div className="container-page flex h-14 items-center justify-between">
           <div className="flex items-center gap-6">
             <span className="text-sm font-bold text-primary tracking-tight">
-              Da Nang Coastal Estates
+              BDS Horizon
             </span>
             <div className="h-4 w-px bg-border/60" />
             <nav className="flex items-center gap-6">
